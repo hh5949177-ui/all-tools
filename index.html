@@ -916,12 +916,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
                 <button class="btn tonal wide hasic rip" id="btnFront"><svg class="ic sm"><use href="#i-layers"/></svg>Bawa ke depan</button>
               </div>
             </div>
-            <p class="hint" id="itemHint">Pilih kartu di atas atau ketuk langsung di poster.</p>
+            <style>.zrow{display:grid;gap:8px;margin:12px 0}.zl{font-size:13px;font-weight:600;opacity:.8}.seg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg2 button{min-height:44px;border-radius:14px}.seg2 button.on{background:var(--md-primary);color:var(--md-on-primary)}</style><div id="subZ" class="zrow" hidden><span class="zl">Posisi subjek</span><div class="seg2"><button class="btn tonal rip" data-z="front">Depan</button><button class="btn tonal rip" data-z="mid">Tengah</button><button class="btn tonal rip" data-z="back">Belakang</button></div></div><p class="hint" id="itemHint">Pilih kartu di atas atau ketuk langsung di poster.</p>
           </div>
 
           <div class="tab" id="t4">
             <div class="seg" id="bgSeg" style="display:flex"></div>
-            <div id="bgPhotoCtl">
+            <div id="bgPhotoCtl"><div class="zrow" id="bgZrow"><span class="zl">Posisi foto latar</span><div class="seg2" style="grid-template-columns:1fr 1fr"><button class="btn tonal rip" data-bz="back">Belakang</button><button class="btn tonal rip" data-bz="front">Depan (transparan)</button></div></div>
               <div class="swr"><span>Kunci subjek ke foto (pop-out)</span><label class="switch"><input type="checkbox" id="tgLock"><span></span></label></div>
               <label class="rg"><span>Kabur</span><input type="range" id="gBlur" min="0" max="100"><output></output></label>
               <label class="rg"><span>Gelap</span><input type="range" id="gDark" min="0" max="90"><output></output></label>
@@ -4104,6 +4104,7 @@ function render(ctx,outW,outH,o={}){
   ctx.save();ctx.setTransform(K,0,0,K,0,0);ctx.clearRect(0,0,fmt.w,fmt.h);
   drawBackground(ctx,fmt,K);drawBigText(ctx,fmt,K);
   for(const L of layerOrder()){if(L==='sub')drawSubject(ctx,fmt,K,t);else drawCard(ctx,state.cards[L],L,fmt,K,q,t);}
+  if(state.bg.z==='front'&&state.bg.mode==='photo'){const P=bgRect(fmt);ctx.save();ctx.globalAlpha=.35;ctx.drawImage(getBlurred(),P.x,P.y,P.w,P.h);ctx.restore();}
   drawText(ctx,fmt,K);drawGrain(ctx,fmt);
   if(!o.export&&!o.vid)drawSelection(ctx,fmt);
   ctx.restore();
@@ -4146,7 +4147,7 @@ function commit(){const s=snap();if(hist[hist.length-1]!==s){hist.push(s);if(his
 function undo(){if(hist.length<2)return;hist.pop();const o=JSON.parse(hist[hist.length-1]);
   if(o.c.length===state.cards.length)o.c.forEach((v,i)=>Object.assign(state.cards[i],{cx:v[0],cy:v[1],s:v[2],rx:v[3],ry:v[4],rz:v[5],z:v[6]}));
   Object.assign(state.sub,o.sub);Object.assign(state.bg,o.bg);Object.assign(state.text,o.text);state.cardStyle=o.style;state.layout=o.layout;state.cardScale=o.cs;
-  if(o.fmt!==state.fmt){state.fmt=o.fmt;resizeCanvas();}syncUI();requestRender();$('#btnUndo').disabled=hist.length<2;}
+  if(o.fmt!==state.fmt){state.fmt=o.fmt;resizeCanvas();}syncUI();syncZ();requestRender();$('#btnUndo').disabled=hist.length<2;}
 
 /* ---------- penjadwal render ---------- */
 const cv=$('#cv'),cctx=cv.getContext('2d');let raf=0,fineT=0,wantFast=false,animRaf=0,animT0=0;
@@ -4318,6 +4319,8 @@ async function aiRmbg(photo){
   return new Uint8ClampedArray(mask.data);
 }
 let removing=false;
+/* batas waktu tiap tahap: kalau macet, lanjut ke cadangan, tidak berhenti di satu persen */
+const withTimeout=(p,ms,label)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+' terlalu lama')),ms))]);
 /* 1) API utama: unggah foto ke uploader, lalu minta API remove latar (tanpa kunci).
    Menerima balasan berupa gambar langsung, atau JSON yang berisi URL gambar. */
 async function apiCut(canvas){
@@ -4345,18 +4348,21 @@ async function edgeClean(canvas,a){
 async function autoRemove(){
   if(removing||!state.photo)return;removing=true;
   const btn=$('#btnRemove');btn.disabled=true;$('#cutMsg').textContent='';
-  showProg(.05,'Mengirim foto ke AI…');
+  showProg(.05,'Mengirim foto ke API…');
   let why='';
   try{
     let a=null;
-    try{a=await apiCut(state.photo.canvas)}catch(e){console.warn('api',e);why=e.message||String(e)}
+    try{a=await withTimeout(apiCut(state.photo.canvas),45000,'API')}catch(e){console.warn('api',e);why=e.message||String(e)}
     if(!a){
       showProg(.3,'API sibuk, memakai model lokal…');
-      for(const fn of[aiImgly,aiRmbg]){try{a=await fn(state.photo.canvas);if(a)break}catch(e){console.warn(e);why+=' | lokal: '+(e.message||e)}}
+      for(const fn of[aiImgly,aiRmbg]){
+        try{a=await withTimeout(fn(state.photo.canvas),90000,'Model lokal');if(a)break}
+        catch(e){console.warn(e);why+=' | '+(e.message||e)}
+      }
     }
     if(!a)throw new Error('no-mask');
     showProg(.9,'Merapikan tepi…');
-    try{a=await edgeClean(state.photo.canvas,a)}catch(e){console.warn('edge',e)}
+    try{a=await withTimeout(edgeClean(state.photo.canvas,a),30000,'Perapihan tepi')}catch(e){console.warn('edge',e)}
     setAlpha0(a);
   }catch(e){
     $('#cutMsg').textContent='Latar belum bisa dihapus'+(why?' ('+why.slice(0,160)+')':'')+'. Cek koneksi lalu tekan “Hapus latar otomatis” lagi, atau lanjut tanpa memotong.';
@@ -4439,7 +4445,7 @@ function syncItemPanel(){
   const box=$('#itemChips');box.innerHTML='';
   state.cards.forEach((c,i)=>{const b=document.createElement('button');b.className='chip rip'+(state.sel===i?' on':'');b.innerHTML=IC('check','ck')+(c.song.thumb?`<img alt="" src="${esc(c.song.thumb)}">`:'')+esc((c.song.title||'').slice(0,14));b.onclick=()=>{state.sel=i;syncItemPanel();requestRender();};box.appendChild(b);});
   if(state.cutout){const b=document.createElement('button');b.className='chip rip'+(state.sel==='sub'?' on':'');b.innerHTML=IC('check','ck')+IC('person','sm')+'Subjek';b.onclick=()=>{state.sel='sub';syncItemPanel();requestRender();};box.appendChild(b);}
-  const it=state.sel===null?null:itemOf(state.sel);$('#itemCtl').hidden=!it;$('#itemHint').hidden=!!it;
+  const it=state.sel===null?null:itemOf(state.sel);$('#itemCtl').hidden=!it;$('#itemHint').hidden=!!it;syncZ();
   if(it){const isCard=typeof state.sel==='number';
     setRange('iS',Math.round((state.sel==='sub'&&lockedNow()?state.bg.zoom:it.s)*100));$('#cardOnly').hidden=!isCard;
     if(isCard){setRange('iRz',Math.round(it.rz));setRange('iRy',Math.round(it.ry));setRange('iRx',Math.round(it.rx));setRange('iProg',Math.round(it.song.prog*100));
@@ -4503,6 +4509,17 @@ $$('#stepper .st').forEach((el,i)=>el.addEventListener('click',()=>{if(i+1<=stat
 
 $('#btnHome').onclick=()=>navTo('#/');
 applyTheme();buildStaticUI();renderChosen();updateNav();syncUI();
+/* posisi subjek (depan / tengah / belakang) dan foto latar (belakang / depan) */
+function syncZ(){
+  const z=state.sub.z,k=z<=-500?'back':z>=500?'front':'mid',bz=state.bg.z||'back';
+  $$('#subZ button').forEach(b=>b.classList.toggle('on',b.dataset.z===k));
+  $$('#bgZrow button').forEach(b=>b.classList.toggle('on',b.dataset.bz===bz));
+  const sh=$('#subZ');if(sh)sh.hidden=state.sel!=='sub';
+}
+$$('#subZ button').forEach(b=>b.onclick=()=>{const k=b.dataset.z;state.sub.z=k==='back'?-1000:k==='mid'?5.5:1000;syncZ();requestRender();commit();});
+$$('#bgZrow button').forEach(b=>b.onclick=()=>{state.bg.z=b.dataset.bz;syncZ();requestRender();commit();});
+window.__poster={state,setAlpha0,goStep,syncZ,requestRender};
+
 window.__pstStop=()=>{try{audio.pause()}catch(e){}setAnim(false)};
 }
 ic();route();ping();
