@@ -4513,25 +4513,37 @@ async function saveFile(blob,name){
   setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},10000);
 }
 function download(blob,name){saveFile(blob,name).catch(e=>toast('Gagal menyimpan: '+(e.message||'coba lagi')))}
-/* rekam 6 detik (satu putaran animasi, jadi loop-nya mulus). live=true: subjek bergerak lebih terasa */
+/* rekam 6 detik (satu putaran animasi, jadi loop-nya mulus). live=true: subjek bergerak lebih terasa.
+   Mencoba beberapa format berurutan: kalau satu format menghasilkan data kosong, lanjut ke format berikutnya. */
+async function recordOnce(mime,live,w,h,f){
+  const c=mk(w,h),x=c.getContext('2d');
+  const opts=mime?{mimeType:mime,videoBitsPerSecond:4e6}:{videoBitsPerSecond:4e6};
+  const rec=new MediaRecorder(c.captureStream(24),opts),chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);
+  render(x,w,h,{t:0,vid:true});rec.start(200);const t0=performance.now();
+  await new Promise(res=>{const loop=()=>{const el=performance.now()-t0;render(x,w,h,{t:el/1000,vid:true});$('#busyTxt').textContent='Merekam… '+Math.min(100,Math.round(el/60))+'%';el<6000?requestAnimationFrame(loop):res();};loop();});
+  try{rec.requestData()}catch(e){}
+  rec.stop();await done;
+  return new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});
+}
 async function recordLive(live){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Browser ini belum mendukung rekam video');return}
-  const f=FORMATS[state.fmt],sc=Math.min(1,720/Math.min(f.w,f.h)),w=Math.round(f.w*sc/2)*2,h=Math.round(f.h*sc/2)*2,c=mk(w,h),x=c.getContext('2d'),wasAnim=state.anim;
+  const f=FORMATS[state.fmt],sc=Math.min(1,720/Math.min(f.w,f.h)),w=Math.round(f.w*sc/2)*2,h=Math.round(f.h*sc/2)*2,wasAnim=state.anim;
   setAnim(false);state.sel=null;state.liveRec=live;
-  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  const chunks=[];
+  const tries=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm',''].filter(t=>!t||MediaRecorder.isTypeSupported(t));
+  const log=[];
   try{
-    const rec=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});
-    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    const done=new Promise(r=>rec.onstop=r);
     busy(true,live?'Merekam foto live 6 detik…':'Merekam video 6 detik…');
-    render(x,w,h,{t:0,vid:true});rec.start(250);const t0=performance.now();
-    await new Promise(res=>{const loop=()=>{const el=performance.now()-t0;render(x,w,h,{t:el/1000,vid:true});$('#busyTxt').textContent='Merekam… '+Math.min(100,Math.round(el/60))+'%';el<6000?requestAnimationFrame(loop):res();};loop();});
-    rec.stop();await done;
-    const type=rec.mimeType||mime||'video/webm',blob=new Blob(chunks,{type});
-    if(blob.size<1000)throw new Error('video kosong, coba lagi');
+    let blob=null,used='';
+    for(const mime of tries){
+      try{blob=await recordOnce(mime,live,w,h,f);}catch(e){log.push((mime||'default')+': '+(e.message||e));blob=null;continue}
+      if(blob&&blob.size>1000){used=blob.type;break}
+      log.push((mime||'default')+': kosong');
+    }
+    if(!blob||blob.size<=1000)throw new Error('perekam tidak menghasilkan data ('+log.join('; ')+')');
     busy(false);
-    await saveFile(blob,(live?'foto-live':'poster-lagu')+'.'+(type.includes('mp4')?'mp4':'webm'));
+    await saveFile(blob,(live?'foto-live':'poster-lagu')+'.'+(used.includes('mp4')?'mp4':'webm'));
     toast(live?'Foto live disimpan':'Video disimpan');
   }catch(e){console.error(e);busy(false);toast('Gagal menyimpan video: '+(e.message||'coba lagi'))}
   finally{state.liveRec=false;if(wasAnim)setAnim(true);else requestRender()}
