@@ -962,7 +962,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   <footer class="bottombar"><div class="bb">
     <button class="btn text hasic rip" id="btnBack"><svg class="ic sm"><use href="#i-back"/></svg>Kembali</button>
     <span class="spacer"></span>
-    <button class="btn tonal hasic rip" id="btnVideo" hidden><svg class="ic sm"><use href="#i-video"/></svg>Video</button>
+    <button class="btn tonal hasic rip" id="btnVideo" hidden><svg class="ic sm"><use href="#i-video"/></svg>Video</button><button class="btn tonal hasic rip" id="btnLive" hidden><svg class="ic sm"><use href="#i-play"/></svg>Foto Live</button>
     <button class="btn hasic rip" id="btnNext">Lanjut<svg class="ic sm"><use href="#i-fwd"/></svg></button>
   </div></footer>
 </div>
@@ -4044,7 +4044,7 @@ function applyLock(fmt){
 function subRect(fmt){const cut=state.cutout,base=Math.min(fmt.w*.92/cut.width,fmt.h*.8/cut.height),sc=base*state.sub.s,w=cut.width*sc,h=cut.height*sc;return{x:state.sub.cx*fmt.w-w/2,y:state.sub.cy*fmt.h-h/2,w,h};}
 function getSil(){if(state.sil)return state.sil;const c=mk(state.cutout.width,state.cutout.height),x=c.getContext('2d');x.drawImage(state.cutout,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return state.sil=c;}
 function drawSubject(ctx,fmt,K,t){
-  const r=subRect(fmt),s=state.sub,dy=(t!==undefined&&!lockedNow())?Math.sin(t*OM)*fmt.h*.004:0,y=r.y+dy;
+  const r=subRect(fmt),s=state.sub,dy=(t!==undefined&&!lockedNow())?Math.sin(t*OM)*fmt.h*.004*(state.liveRec?3:1):0,y=r.y+dy;
   ctx.save();if(s.flip){ctx.translate(r.x*2+r.w,0);ctx.scale(-1,1);}
   if(s.outline>0){const sil=getSil();for(let k=0;k<24;k++){const a=k/24*Math.PI*2;ctx.drawImage(sil,r.x+Math.cos(a)*s.outline,y+Math.sin(a)*s.outline,r.w,r.h);}}
   if(s.glow>0){ctx.save();ctx.shadowColor=rgba(accentRgb(),Math.min(1,s.glow/100));ctx.shadowBlur=90*K*(.3+s.glow/100);ctx.drawImage(state.cutout,r.x,y,r.w,r.h);ctx.restore();}
@@ -4363,12 +4363,45 @@ async function autoRemove(){
     if(!a)throw new Error('no-mask');
     showProg(.9,'Merapikan tepi…');
     try{a=await withTimeout(edgeClean(state.photo.canvas,a),30000,'Perapihan tepi')}catch(e){console.warn('edge',e)}
+    try{a=cleanAlpha(a,state.photo.canvas.width,state.photo.canvas.height)}catch(e){console.warn('clean',e)}
     setAlpha0(a);
   }catch(e){
     $('#cutMsg').textContent='Latar belum bisa dihapus'+(why?' ('+why.slice(0,160)+')':'')+'. Cek koneksi lalu tekan “Hapus latar otomatis” lagi, atau lanjut tanpa memotong.';
   }finally{removing=false;btn.disabled=false;$('#prog').hidden=true}
 }
 $('#btnRemove').onclick=()=>autoRemove();
+/* rapikan hasil potongan: buang bintik kecil, isi lubang kecil, lalu haluskan tepi 1px */
+function cleanAlpha(a,w,h){
+  const n=w*h,on=new Uint8Array(n);for(let i=0;i<n;i++)on[i]=a[i]>127?1:0;
+  const lab=new Int32Array(n).fill(-1),sizes=[];const st=new Int32Array(n);
+  for(let i=0;i<n;i++){
+    if(!on[i]||lab[i]>=0)continue;
+    const id=sizes.length;let sp=0,cnt=0;st[sp++]=i;lab[i]=id;
+    while(sp){const p=st[--sp];cnt++;const x=p%w,y=(p-x)/w;
+      if(x>0&&on[p-1]&&lab[p-1]<0){lab[p-1]=id;st[sp++]=p-1}
+      if(x<w-1&&on[p+1]&&lab[p+1]<0){lab[p+1]=id;st[sp++]=p+1}
+      if(y>0&&on[p-w]&&lab[p-w]<0){lab[p-w]=id;st[sp++]=p-w}
+      if(y<h-1&&on[p+w]&&lab[p+w]<0){lab[p+w]=id;st[sp++]=p+w}}
+    sizes.push(cnt);
+  }
+  if(!sizes.length)return a;
+  const big=Math.max(...sizes),keep=new Uint8Array(n);
+  for(let i=0;i<n;i++)if(lab[i]>=0&&sizes[lab[i]]>=big*.02)keep[i]=1;
+  /* isi lubang: yang tidak terhubung ke tepi gambar dianggap bagian subjek */
+  const out0=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
+  const seed=p=>{if(!keep[p]&&!out0[p]){out0[p]=1;q[qt++]=p}};
+  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}
+  for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+  while(qh<qt){const p=q[qh++],x=p%w,y=(p-x)/w;
+    if(x>0)seed(p-1);if(x<w-1)seed(p+1);if(y>0)seed(p-w);if(y<h-1)seed(p+w)}
+  for(let i=0;i<n;i++)if(!keep[i]&&!out0[i])keep[i]=1;
+  /* tepi: rata-rata 3x3 supaya tidak keras */
+  const out=new Uint8ClampedArray(n);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!keep[i]){out[i]=0;continue}
+    let s=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;c++;s+=keep[yy*w+xx]}
+    out[i]=Math.round(s/c*255)}
+  return out;
+}
 function chromaAlpha(src,tol){
   const w=src.width,h=src.height,c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);const d=x.getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=0;
   const add=i=>{r+=d[i];g+=d[i+1];b+=d[i+2];n++;};for(let i=0;i<w;i++){add(i*4);add(((h-1)*w+i)*4);}for(let j=0;j<h;j++){add(j*w*4);add((j*w+w-1)*4);}
@@ -4463,20 +4496,49 @@ function syncUI(){
 
 /* ---------- simpan / bagikan / video ---------- */
 async function makePNG(){const f=FORMATS[state.fmt],c=mk(f.w,f.h);render(c.getContext('2d'),f.w,f.h,{export:true});const b=await toBlob(c,'image/png');if(!b)throw new Error('toBlob');return b;}
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+
 async function savePNG(){busy(true,'Membuat gambar HD…');try{await new Promise(r=>setTimeout(r,60));download(await makePNG(),'poster-lagu.png');toast('Poster disimpan');}catch(e){console.error(e);toast('Gagal menyimpan (cover lagu mungkin diblokir browser)');}finally{busy(false);}}
 if(navigator.share&&navigator.canShare)$('#btnShare').hidden=false;
 $('#btnShare').onclick=async()=>{try{busy(true,'Menyiapkan…');const blob=await makePNG(),file=new File([blob],'poster-lagu.png',{type:'image/png'});busy(false);if(navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Poster Lagu'});else download(blob,'poster-lagu.png');}catch(e){busy(false);}};
-$('#btnVideo').onclick=async()=>{
-  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Browser ini belum mendukung rekam video');return;}
+/* simpan file: di HP pakai lembar bagikan (bisa "Simpan ke Galeri"), di desktop unduh langsung */
+async function saveFile(blob,name){
+  const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
+  const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return}
+    catch(e){if(e&&e.name==='AbortError')return;console.warn('share',e)}
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},10000);
+}
+function download(blob,name){saveFile(blob,name).catch(e=>toast('Gagal menyimpan: '+(e.message||'coba lagi')))}
+/* rekam 6 detik (satu putaran animasi, jadi loop-nya mulus). live=true: subjek bergerak lebih terasa */
+async function recordLive(live){
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Browser ini belum mendukung rekam video');return}
   const f=FORMATS[state.fmt],sc=Math.min(1,720/Math.min(f.w,f.h)),w=Math.round(f.w*sc/2)*2,h=Math.round(f.h*sc/2)*2,c=mk(w,h),x=c.getContext('2d'),wasAnim=state.anim;
-  setAnim(false);state.sel=null;
-  const mime=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  const rec=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:6e6}:{}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  const done=new Promise(r=>rec.onstop=r);busy(true,'Merekam video 6 detik…');render(x,w,h,{t:0,vid:true});rec.start();const t0=performance.now();
-  await new Promise(res=>{const loop=()=>{const el=performance.now()-t0;render(x,w,h,{t:el/1000,vid:true});$('#busyTxt').textContent='Merekam video… '+Math.min(100,Math.round(el/60))+'%';el<6000?requestAnimationFrame(loop):res();};loop();});
-  rec.stop();await done;busy(false);const type=rec.mimeType||'video/webm';download(new Blob(chunks,{type}),'poster-lagu.'+(type.includes('mp4')?'mp4':'webm'));toast('Video disimpan');if(wasAnim)setAnim(true);else requestRender();
-};
+  setAnim(false);state.sel=null;state.liveRec=live;
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const chunks=[];
+  try{
+    const rec=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const done=new Promise(r=>rec.onstop=r);
+    busy(true,live?'Merekam foto live 6 detik…':'Merekam video 6 detik…');
+    render(x,w,h,{t:0,vid:true});rec.start(250);const t0=performance.now();
+    await new Promise(res=>{const loop=()=>{const el=performance.now()-t0;render(x,w,h,{t:el/1000,vid:true});$('#busyTxt').textContent='Merekam… '+Math.min(100,Math.round(el/60))+'%';el<6000?requestAnimationFrame(loop):res();};loop();});
+    rec.stop();await done;
+    const type=rec.mimeType||mime||'video/webm',blob=new Blob(chunks,{type});
+    if(blob.size<1000)throw new Error('video kosong, coba lagi');
+    busy(false);
+    await saveFile(blob,(live?'foto-live':'poster-lagu')+'.'+(type.includes('mp4')?'mp4':'webm'));
+    toast(live?'Foto live disimpan':'Video disimpan');
+  }catch(e){console.error(e);busy(false);toast('Gagal menyimpan video: '+(e.message||'coba lagi'))}
+  finally{state.liveRec=false;if(wasAnim)setAnim(true);else requestRender()}
+}
+$('#btnVideo').onclick=()=>recordLive(false);
+$('#btnLive').onclick=()=>recordLive(true);
+
 
 /* =========================================================
    NAVIGASI
@@ -4485,7 +4547,7 @@ function updateNav(){
   const s=state.step;$$('.step').forEach((el,i)=>el.classList.toggle('on',i+1===s));
   $$('#stepper .st').forEach((el,i)=>{el.classList.toggle('on',i+1===s);el.classList.toggle('done',i+1<s);el.classList.toggle('can',i+1<=state.maxStep&&i+1!==s);});
   $$('#stepper .ln').forEach((el,i)=>el.classList.toggle('done',i+1<s));
-  $('#btnBack').style.visibility=s===1?'hidden':'visible';$('#btnVideo').hidden=s!==4;
+  $('#btnBack').style.visibility=s===1?'hidden':'visible';$('#btnVideo').hidden=s!==4;$('#btnLive').hidden=s!==4;
   const nx=$('#btnNext');nx.innerHTML=s===4?IC('download','sm')+'Simpan PNG':'Lanjut'+IC('fwd','sm');nx.disabled=(s===1&&!state.photo)||(s===2&&!state.songs.length);
 }
 async function goStep(n){
