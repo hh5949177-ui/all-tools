@@ -568,7 +568,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-
 <div id="splash" aria-label="Pembuka Whya Tools">
   <div class="sp-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 3 3 8l9 5 9-5-9-5z"/><path pathLength="1" d="m3 12.5 9 5 9-5"/><path pathLength="1" d="m3 17 9 5 9-5"/></svg></div>
   <div class="sp-word">Whya<em> Tools</em></div>
-  <p class="sp-sub">Satu tempat untuk alat harian: unduh video dan musik, bikin poster lagu 3D, stalker, jadwal sholat, komik, AI, dan hapus latar.</p>
+  <p class="sp-sub">Satu tempat untuk alat harian: unduh video dan musik, olah foto HD, stalker, jadwal sholat, komik, AI, dan hapus latar.</p>
   <div class="sp-feat">
     <span style="--i:0"><i data-lucide="hard-drive-download"></i>Downloader</span>
     <span style="--i:1"><i data-lucide="sparkles"></i>Generator</span>
@@ -576,403 +576,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-
     <span style="--i:3"><i data-lucide="moon-star"></i>Islami</span>
     <span style="--i:4"><i data-lucide="library"></i>Komik</span>
     <span style="--i:5"><i data-lucide="bot"></i>AI</span>
-    <span style="--i:6"><i data-lucide="disc-3"></i>Poster Lagu</span>
     <span style="--i:7"><i data-lucide="eraser"></i>Hapus Latar</span>
   </div>
   <div class="sp-bar"><i></i></div>
   <p class="sp-tap">ketuk untuk lewati</p>
 </div>
 <div id="toast"></div>
-<template id="pst-tpl">
-<style>
-:host{display:block}
-/* ===== Material You (M3) — warna di-generate dari foto lewat JS ===== */
-:host{
-  --md-primary:#d0bcff;--md-on-primary:#381e72;--md-primary-container:#4f378b;--md-on-primary-container:#eaddff;
-  --md-secondary:#ccc2dc;--md-secondary-container:#4a4458;--md-on-secondary-container:#e8def8;
-  --md-tertiary:#efb8c8;--md-tertiary-container:#633b48;--md-on-tertiary-container:#ffd8e4;
-  --md-surface:#141218;--md-surface-container-lowest:#0f0d13;--md-surface-container-low:#1d1b20;--md-surface-container:#211f26;--md-surface-container-high:#2b2930;--md-surface-container-highest:#36343b;
-  --md-on-surface:#e6e0e9;--md-on-surface-variant:#cac4d0;--md-outline:#938f99;--md-outline-variant:#49454f;
-  --ph:56vh;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-button,input{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer;padding:0}
-.ic{width:24px;height:24px;fill:currentColor;flex:none}
-.ic.sm{width:18px;height:18px}.ic.lg{width:48px;height:48px}
-.app{max-width:1120px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-/* app bar + stepper */
-.appbar{position:sticky;top:0;z-index:8;background:var(--md-surface);padding-top:env(safe-area-inset-top)}
-.ab-row{display:flex;align-items:center;gap:4px;padding:8px 8px 0 20px;height:56px}
-.ab-row h1{margin:0;font:400 22px/28px Roboto,system-ui,sans-serif;flex:1}
-.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--md-on-surface-variant);flex:none}
-.icon-btn:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}
-.icon-btn:disabled{opacity:.38;cursor:default}
-.icon-btn.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
-.stepper{display:flex;align-items:flex-start;padding:6px 16px 10px}
-.st{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;flex:none;color:var(--md-on-surface-variant)}
-.st .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--md-surface-container-highest)}
-.st .dot .ic{width:18px;height:18px}
-.st span{font-size:11px;line-height:16px}
-.st.on .dot{background:var(--md-primary);color:var(--md-on-primary)}
-.st.on{color:var(--md-on-surface)}
-.st.done .dot{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
-.st.can{cursor:pointer}
-.ln{flex:1;height:2px;background:var(--md-outline-variant);margin-top:15px;border-radius:1px}
-.ln.done{background:var(--md-primary)}
-main{flex:1;padding:4px 16px 104px}
-.step{display:none}.step.on{display:block;animation:fi .3s}
-@keyframes fi{from{opacity:0;transform:translateY(8px)}}
-h2{font:400 24px/32px Roboto,system-ui,sans-serif;margin:8px 0 4px}
-h3{font:500 14px/20px Roboto,system-ui,sans-serif;margin:18px 0 6px;color:var(--md-primary)}
-.sup{color:var(--md-on-surface-variant);margin:0 0 14px}
-/* buttons */
-.rip{position:relative;overflow:hidden}
-.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:rp .55s ease-out forwards;pointer-events:none}
-@keyframes rp{to{transform:scale(1);opacity:0}}
-.btn{height:40px;padding:0 24px;border-radius:20px;background:var(--md-primary);color:var(--md-on-primary);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-.btn.hasic{padding:0 24px 0 16px}
-.btn.tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
-.btn.text{background:none;color:var(--md-primary);padding:0 16px}
-.btn.outl{background:none;color:var(--md-primary);border:1px solid var(--md-outline)}
-.btn.wide{width:100%;margin-top:12px}
-.btn.xl{height:56px;border-radius:16px;font-size:15px}
-.btn:disabled{opacity:.38;cursor:default}
-.btn:not(:disabled):hover{filter:brightness(1.08)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.card{background:var(--md-surface-container-low);border-radius:28px;padding:16px}
-/* step 1 */
-.dropcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;border-radius:28px;border:2px dashed var(--md-outline);background:var(--md-surface-container-low);color:var(--md-on-surface-variant);text-align:center;cursor:pointer;padding:16px}
-.dropcard.over{border-color:var(--md-primary);background:var(--md-surface-container)}
-.dropcard img{max-width:100%;max-height:50vh;border-radius:20px;display:block}
-.pal{margin-top:14px;display:flex;align-items:center;gap:12px}
-.pal b{font-weight:500;flex:1}
-.palrow{display:flex}
-.palrow i{width:28px;height:28px;border-radius:50%;margin-left:-6px;border:2px solid var(--md-surface-container-low)}
-/* step 2 */
-.sbar{display:flex;align-items:center;gap:8px;height:56px;border-radius:28px;background:var(--md-surface-container-high);padding:0 8px 0 16px;color:var(--md-on-surface-variant)}
-.sbar input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px;color:var(--md-on-surface)}
-.cnt{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:12px;font-weight:500;vertical-align:middle;margin-left:8px}
-.chosen{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
-.cchip{display:inline-flex;align-items:center;gap:8px;height:32px;border-radius:8px;border:1px solid var(--md-outline);padding:0 4px 0 4px;max-width:100%}
-.cchip img,.cchip .ph{width:24px;height:24px;border-radius:6px;object-fit:cover;background:var(--md-surface-container-highest)}
-.cchip span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.cchip button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--md-on-surface-variant)}
-.results{margin-top:8px;display:flex;flex-direction:column}
-.res{display:flex;align-items:center;gap:14px;padding:8px 4px 8px 0;border-radius:16px}
-.res .art{position:relative;width:56px;height:56px;flex:none;border-radius:12px;overflow:hidden;background:var(--md-surface-container-highest)}
-.res .art img{width:100%;height:100%;object-fit:cover;display:block}
-.res .pv{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.3)}
-.res .meta{flex:1;min-width:0;display:flex;flex-direction:column}
-.res .meta b{font-weight:500;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.res .meta span{color:var(--md-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);flex:none}
-.tbtn.on{background:var(--md-primary);color:var(--md-on-primary)}
-.note{color:var(--md-on-surface-variant);text-align:center;padding:24px 8px}
-details{margin-top:14px;background:var(--md-surface-container-low);border-radius:20px;padding:12px 16px}
-summary{cursor:pointer;font-weight:500}
-.tf{width:100%;height:48px;margin-top:10px;background:none;border:1px solid var(--md-outline);border-radius:8px;padding:0 14px;outline:0;color:var(--md-on-surface)}
-.tf:focus{border-color:var(--md-primary);box-shadow:0 0 0 1px var(--md-primary)}
-input[type=file].ff{margin-top:10px;width:100%;font-size:13px;color:var(--md-on-surface-variant)}
-/* step 3 */
-.checker{background:#3a3a3f conic-gradient(#4a4a50 25%,#3a3a3f 0 50%,#4a4a50 0 75%,#3a3a3f 0) 0 0/20px 20px;border-radius:28px;display:flex;justify-content:center;align-items:center;padding:8px;min-height:200px;overflow:hidden}
-.checker canvas{max-width:100%;max-height:52vh;display:block;border-radius:20px}
-.prog{margin:14px 0}
-.bar{height:4px;background:var(--md-surface-container-highest);border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--md-primary);transition:width .2s;border-radius:2px}
-#progTxt{font-size:12px;color:var(--md-on-surface-variant)}
-.seg{display:inline-flex;border:1px solid var(--md-outline);border-radius:20px;overflow:hidden;max-width:100%}
-.seg button{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;color:var(--md-on-surface);border-right:1px solid var(--md-outline);font-weight:500;white-space:nowrap;flex:1;justify-content:center}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
-.seg button .ic{width:18px;height:18px;display:none}
-.seg button.on .ic.ck{display:block}
-/* controls */
-.rg{display:grid;grid-template-columns:116px 1fr 40px;align-items:center;gap:8px;margin:4px 0;color:var(--md-on-surface-variant)}
-.rg output{text-align:right;font-size:12px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;--v:50%}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--md-primary) var(--v),var(--md-surface-container-highest) var(--v))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--md-primary);margin-top:-8px;border:0}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--md-surface-container-highest)}
-input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--md-primary)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--md-primary);border:0}
-.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;min-height:48px}
-.switch{position:relative;width:52px;height:32px;flex:none;display:block}
-.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
-.switch span{position:absolute;inset:0;border-radius:16px;border:2px solid var(--md-outline);background:var(--md-surface-container-highest);transition:.2s}
-.switch span::after{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--md-outline);transition:.2s}
-.switch input:checked+span{background:var(--md-primary);border-color:var(--md-primary)}
-.switch input:checked+span::after{left:24px;top:2px;width:24px;height:24px;background:var(--md-on-primary)}
-.chips,.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-.chips.wrap{flex-wrap:wrap}
-.chip{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--md-outline);color:var(--md-on-surface-variant);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500;flex:none}
-.chip .ic{width:18px;height:18px;display:none}
-.chip img{width:22px;height:22px;border-radius:6px;object-fit:cover}
-.chip.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
-.chip.on .ic.ck{display:block}
-.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
-.sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid var(--md-outline-variant);outline-offset:0;display:grid;place-items:center;color:#fff}
-.sw .ic{width:18px;height:18px;display:none;filter:drop-shadow(0 0 2px #000)}
-.sw.on{border-color:var(--md-surface-container-low);outline:2px solid var(--md-primary)}
-.sw.on .ic{display:block}
-/* step 4 */
-.editor{display:block}
-.stage{display:flex;flex-direction:column;gap:10px}
-.fmtseg{align-self:center}
-.pwrap{--r:.5625;aspect-ratio:var(--r);width:min(100%,calc(var(--ph) * var(--r)));margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.45);background:#000}
-.pwrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.qa{display:flex;justify-content:center;gap:8px}
-.sheet{margin-top:14px;background:var(--md-surface-container-low);border-radius:28px;padding:4px 16px 16px;overflow:hidden}
-.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--md-outline-variant);margin:0 -16px 12px;padding:0 8px}
-.tb{flex:1 0 auto;min-width:64px;padding:10px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--md-on-surface-variant);border-bottom:3px solid transparent;border-radius:0}
-.tb.on{color:var(--md-primary);border-bottom-color:var(--md-primary)}
-.tab{display:none}.tab.on{display:block}
-.hint{color:var(--md-on-surface-variant);font-size:12px;margin:10px 0 0}
-.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--md-surface-container);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.25)}
-.bb{max-width:1088px;margin:0 auto;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.bb .spacer{flex:1}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:var(--md-on-surface);color:var(--md-surface);padding:12px 20px;border-radius:12px;z-index:30;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%)}
-#busy{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:40;flex-direction:column;gap:14px;color:#fff}
-.spin{width:44px;height:44px;border:4px solid rgba(255,255,255,.25);border-top-color:var(--md-primary);border-radius:50%;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-@media(min-width:900px){
-  :host{--ph:74vh}
-  .editor{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
-  .stage{position:sticky;top:130px}
-  .sheet{margin-top:0}
-}
-.appbar{position:static;background:transparent}
 
-</style>
-<!-- ===== Ikon SVG (Material Symbols) ===== -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
-<symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
-<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
-<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
-<symbol id="i-image" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
-<symbol id="i-camera" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></symbol>
-<symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
-<symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
-<symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></symbol>
-<symbol id="i-undo" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></symbol>
-<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
-<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></symbol>
-<symbol id="i-brush" viewBox="0 0 24 24"><path d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37-1.34-1.34a.996.996 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96a.996.996 0 0 0 0-1.41z"/></symbol>
-<symbol id="i-eraser" viewBox="0 0 24 24"><path d="M16.24 3.56l4.95 4.94c.78.79.78 2.05 0 2.84L12 20.53a4.008 4.008 0 0 1-5.66 0L2.81 17c-.78-.79-.78-2.05 0-2.84l10.6-10.6c.79-.78 2.05-.78 2.83 0zM4.22 15.58l3.54 3.53c.78.79 2.04.79 2.83 0l3.53-3.53-4.95-4.95-4.95 4.95z"/></symbol>
-<symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></symbol>
-<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z"/></symbol>
-<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
-<symbol id="i-text" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol>
-<symbol id="i-video" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
-<symbol id="i-flip" viewBox="0 0 24 24"><path d="M15 21h2v-2h-2v2zm4-12h2V7h-2v2zM3 5v14c0 1.1.9 2 2 2h4v-2H5V5h4V3H5c-1.1 0-2 .9-2 2zm16-2v2h2c0-1.1-.9-2-2-2zm-8 20h2V1h-2v22zm8-6h2v-2h-2v2zM15 5h2V3h-2v2zm4 8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2z"/></symbol>
-<symbol id="i-layers" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></symbol>
-<symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
-<symbol id="i-album" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></symbol>
-<symbol id="i-scissors" viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z"/></symbol>
-<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
-<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M16 9V4h1V2H7v2h1v5l-2 3v2h5v5l1 1 1-1v-5h5v-2l-2-3z"/></symbol>
-</defs></svg>
-<div class="app">
-  <header class="appbar">
-    <div class="ab-row">
-      <button class="icon-btn rip" id="btnHome" aria-label="Kembali ke daftar tools"><svg class="ic"><use href="#i-back"/></svg></button><h1>Poster Lagu 3D</h1>
-      
-    </div>
-    <nav class="stepper" id="stepper">
-      <div class="st"><div class="dot"><svg class="ic"><use href="#i-image"/></svg></div><span>Foto</span></div><div class="ln"></div>
-      <div class="st"><div class="dot"><svg class="ic"><use href="#i-music"/></svg></div><span>Lagu</span></div><div class="ln"></div>
-      <div class="st"><div class="dot"><svg class="ic"><use href="#i-scissors"/></svg></div><span>Potong</span></div><div class="ln"></div>
-      <div class="st"><div class="dot"><svg class="ic"><use href="#i-tune"/></svg></div><span>Atur</span></div>
-    </nav>
-  </header>
-
-  <main>
-    <!-- LANGKAH 1 -->
-    <section class="step" id="step1">
-      <h2>Pilih foto</h2>
-      <p class="sup">Foto dengan subjek yang jelas hasilnya paling bagus. Warna aplikasi ikut menyesuaikan fotomu.</p>
-      <label class="dropcard rip" id="drop">
-        <input type="file" id="file" accept="image/*" hidden>
-        <div id="dropEmpty"><svg class="ic lg"><use href="#i-image"/></svg><div style="margin-top:8px;font-weight:500">Ketuk untuk memilih foto</div><div style="font-size:12px">atau tarik dan lepas di sini</div></div>
-        <img id="photoPrev" alt="" hidden>
-      </label>
-      <div class="row">
-        <button class="btn tonal hasic rip" id="btnCam"><svg class="ic sm"><use href="#i-camera"/></svg>Kamera</button>
-        <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
-      </div>
-      <div class="card pal" id="palCard" hidden><b>Warna Material You dari fotomu</b>
-        <div class="palrow"><i style="background:var(--md-primary)"></i><i style="background:var(--md-primary-container)"></i><i style="background:var(--md-secondary-container)"></i><i style="background:var(--md-tertiary)"></i><i style="background:var(--md-surface-container-highest)"></i></div>
-      </div>
-    </section>
-
-    <!-- LANGKAH 2 -->
-    <section class="step" id="step2">
-      <h2>Pilih lagu<span class="cnt" id="count">0/5</span></h2>
-      <p class="sup">Cari judul atau artis. Maksimal 5 lagu. Ketuk cover untuk dengar cuplikan.</p>
-      <div class="chosen" id="chosen"></div>
-      <div class="sbar">
-        <svg class="ic"><use href="#i-search"/></svg>
-        <input id="q" type="search" placeholder="Cari lagu atau artis" autocomplete="off" enterkeyhint="search">
-        <button class="icon-btn rip" id="btnClear" title="Hapus" hidden><svg class="ic"><use href="#i-close"/></svg></button>
-      </div>
-      <div class="results" id="results"></div>
-      <details class="manual">
-        <summary>Tambah lagu manual</summary>
-        <input class="tf" type="text" id="mTitle" placeholder="Judul lagu">
-        <input class="tf" type="text" id="mArtist" placeholder="Nama artis">
-        <input class="ff" type="file" id="mFile" accept="image/*">
-        <button class="btn tonal wide rip" id="btnManual">Tambahkan</button>
-      </details>
-    </section>
-
-    <!-- LANGKAH 3 -->
-    <section class="step" id="step3">
-      <h2>Potong subjek</h2>
-      <p class="sup">Latar dihapus otomatis lewat API Whya, lalu tepinya dirapikan dengan model AI kedua. Foto tetap jadi latar poster.</p>
-      <div class="checker"><canvas id="cutCv"></canvas></div>
-      <div class="row" style="justify-content:center">
-        <div class="seg" id="viewSeg"></div>
-      </div>
-      <div class="prog" id="prog" hidden><div class="bar"><i id="barFill"></i></div><span id="progTxt"></span></div>
-      <button class="btn xl wide hasic rip" id="btnRemove"><svg class="ic"><use href="#i-sparkle"/></svg>Hapus latar otomatis</button>
-      <p class="sup" id="cutMsg" style="margin-top:10px"></p>
-
-      <div id="refine" hidden>
-        <h3>Perhalus tepi</h3>
-        <label class="rg"><span>Tepi halus</span><input type="range" id="rFeather" min="0" max="12" value="1"><output></output></label>
-        <label class="rg"><span>Susut / lebar</span><input type="range" id="rGrow" min="-8" max="8" value="0"><output></output></label>
-        <h3>Kuas perbaikan</h3>
-        <div class="seg" id="toolSeg" style="display:flex"></div>
-        <label class="rg" style="margin-top:8px"><span>Ukuran kuas</span><input type="range" id="rSize" min="10" max="260" value="70"><output></output></label>
-        <div class="row">
-          <button class="btn tonal hasic rip" id="btnStrokeUndo"><svg class="ic sm"><use href="#i-undo"/></svg>Urungkan goresan</button>
-        </div>
-      </div>
-
-      <details>
-        <summary>Cara cadangan: foto dengan latar polos</summary>
-        <label class="rg" style="margin-top:8px"><span>Toleransi warna</span><input type="range" id="tol" min="5" max="100" value="35"><output></output></label>
-        <button class="btn tonal wide rip" id="btnChroma">Hapus warna latar</button>
-      </details>
-      <p class="hint">Boleh langsung “Lanjut” tanpa memotong. Foto tetap jadi latar poster.</p>
-    </section>
-
-    <!-- LANGKAH 4 -->
-    <section class="step" id="step4">
-      <div class="editor">
-        <div class="stage">
-          <div class="seg fmtseg" id="fmtSeg"></div>
-          <div class="pwrap" id="pwrap"><canvas id="cv"></canvas></div>
-          <div class="qa">
-            <button class="icon-btn rip" id="btnUndo" title="Urungkan"><svg class="ic"><use href="#i-undo"/></svg></button>
-            <button class="icon-btn rip" id="btnRandom" title="Acak desain"><svg class="ic"><use href="#i-shuffle"/></svg></button>
-            <button class="icon-btn rip" id="btnAnim" title="Animasi"><svg class="ic"><use href="#i-play"/></svg></button>
-            <button class="icon-btn rip" id="btnShare" title="Bagikan" hidden><svg class="ic"><use href="#i-share"/></svg></button>
-          </div>
-        </div>
-
-        <div class="sheet">
-          <div class="tabs" id="tabs">
-            <button class="tb on rip" data-tab="t1"><svg class="ic"><use href="#i-grid"/></svg>Susunan</button>
-            <button class="tb rip" data-tab="t2"><svg class="ic"><use href="#i-album"/></svg>Gaya</button>
-            <button class="tb rip" data-tab="t3"><svg class="ic"><use href="#i-tune"/></svg>Kartu</button>
-            <button class="tb rip" data-tab="t4"><svg class="ic"><use href="#i-image"/></svg>Latar</button>
-            <button class="tb rip" data-tab="t5"><svg class="ic"><use href="#i-person"/></svg>Subjek</button>
-            <button class="tb rip" data-tab="t6"><svg class="ic"><use href="#i-text"/></svg>Teks</button>
-          </div>
-
-          <div class="tab on" id="t1">
-            <div class="chips wrap" id="layoutChips"></div>
-            <button class="btn tonal wide hasic rip" id="btnRandom2"><svg class="ic sm"><use href="#i-shuffle"/></svg>Acak desain</button>
-            <p class="hint">Seret kartu atau subjek untuk memindahkan. Cubit dua jari (atau scroll mouse) untuk mengubah ukuran. Mengganti rasio akan menata ulang kartu.</p>
-          </div>
-
-          <div class="tab" id="t2">
-            <h3 style="margin-top:4px">Gaya cover 3D</h3>
-            <div class="chips wrap" id="styleChips"></div>
-            <label class="rg" style="margin-top:8px"><span>Ukuran semua</span><input type="range" id="gScale" min="50" max="160" value="100"><output></output></label>
-            <label class="rg"><span>Cahaya kartu</span><input type="range" id="gGlow" min="0" max="100"><output></output></label>
-            <div class="swr"><span>Kilau bintang</span><label class="switch"><input type="checkbox" id="tgSpark"><span></span></label></div>
-            <h3>Warna cahaya</h3>
-            <div class="swatches" id="swatches"></div>
-          </div>
-
-          <div class="tab" id="t3">
-            <div class="scroll" id="itemChips"></div>
-            <div id="itemCtl" hidden>
-              <label class="rg"><span>Ukuran</span><input type="range" id="iS" min="25" max="220"><output></output></label>
-              <div id="cardOnly">
-                <label class="rg"><span>Putar</span><input type="range" id="iRz" min="-60" max="60"><output></output></label>
-                <label class="rg"><span>Miring samping</span><input type="range" id="iRy" min="-70" max="70"><output></output></label>
-                <label class="rg"><span>Miring atas-bawah</span><input type="range" id="iRx" min="-60" max="60"><output></output></label>
-                <label class="rg" id="progRow"><span>Posisi putar</span><input type="range" id="iProg" min="0" max="100"><output></output></label>
-                <input class="tf" type="text" id="iTitle" placeholder="Judul di kartu">
-                <input class="tf" type="text" id="iArtist" placeholder="Artis di kartu">
-                <button class="btn tonal wide hasic rip" id="btnFront"><svg class="ic sm"><use href="#i-layers"/></svg>Bawa ke depan</button>
-              </div>
-            </div>
-            <style>.zrow{display:grid;gap:8px;margin:12px 0}.zl{font-size:13px;font-weight:600;opacity:.8}.seg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg2 button{min-height:44px;border-radius:14px}.seg2 button.on{background:var(--md-primary);color:var(--md-on-primary)}</style><div id="subZ" class="zrow" hidden><span class="zl">Posisi subjek</span><div class="seg2"><button class="btn tonal rip" data-z="front">Depan</button><button class="btn tonal rip" data-z="mid">Tengah</button><button class="btn tonal rip" data-z="back">Belakang</button></div></div><p class="hint" id="itemHint">Pilih kartu di atas atau ketuk langsung di poster.</p>
-          </div>
-
-          <div class="tab" id="t4">
-            <div class="seg" id="bgSeg" style="display:flex"></div>
-            <div id="bgPhotoCtl"><div class="zrow" id="bgZrow"><span class="zl">Posisi foto latar</span><div class="seg2" style="grid-template-columns:1fr 1fr"><button class="btn tonal rip" data-bz="back">Belakang</button><button class="btn tonal rip" data-bz="front">Depan (transparan)</button></div></div>
-              <div class="swr"><span>Kunci subjek ke foto (pop-out)</span><label class="switch"><input type="checkbox" id="tgLock"><span></span></label></div>
-              <label class="rg"><span>Kabur</span><input type="range" id="gBlur" min="0" max="100"><output></output></label>
-              <label class="rg"><span>Gelap</span><input type="range" id="gDark" min="0" max="90"><output></output></label>
-              <label class="rg"><span>Zoom foto</span><input type="range" id="gZoom" min="100" max="300"><output></output></label>
-            </div>
-            <label class="rg"><span>Vinyet</span><input type="range" id="gVig" min="0" max="100"><output></output></label>
-            <label class="rg"><span>Grain film</span><input type="range" id="gGrain" min="0" max="100"><output></output></label>
-          </div>
-
-          <div class="tab" id="t5">
-            <div id="subCtl">
-              <div class="swr"><span>Di depan semua kartu</span><label class="switch"><input type="checkbox" id="tgFront"><span></span></label></div>
-              <div class="swr"><span>Balik horizontal</span><label class="switch"><input type="checkbox" id="tgFlip"><span></span></label></div>
-              <label class="rg"><span>Cahaya subjek</span><input type="range" id="sGlow" min="0" max="100"><output></output></label>
-              <label class="rg"><span>Garis tepi stiker</span><input type="range" id="sOut" min="0" max="30"><output></output></label>
-              <button class="btn tonal wide hasic rip" id="btnRefine"><svg class="ic sm"><use href="#i-brush"/></svg>Perbaiki potongan</button>
-            </div>
-            <p class="hint" id="subHint" hidden>Belum ada potongan subjek. Kembali ke langkah “Potong”.</p>
-          </div>
-
-          <div class="tab" id="t6">
-            <h3 style="margin-top:4px">Teks besar di belakang subjek</h3>
-            <input class="tf" type="text" id="txBig" placeholder="Mis. NAMAMU / JUDUL" maxlength="40">
-            <div class="chips wrap" id="fontChips" style="margin-top:10px"></div>
-            <label class="rg" style="margin-top:6px"><span>Ukuran</span><input type="range" id="bigSize" min="6" max="45"><output></output></label>
-            <label class="rg"><span>Posisi vertikal</span><input type="range" id="bigY" min="5" max="95"><output></output></label>
-            <label class="rg"><span>Opasitas</span><input type="range" id="bigOp" min="10" max="100"><output></output></label>
-            <div class="swr"><span>Hanya garis (outline)</span><label class="switch"><input type="checkbox" id="tgBigOut"><span></span></label></div>
-            <h3>Teks bawah</h3>
-            <input class="tf" type="text" id="txTitle" placeholder="Judul poster (opsional)" maxlength="40">
-            <input class="tf" type="text" id="txSub" placeholder="Teks kecil (opsional)" maxlength="60">
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="bottombar"><div class="bb">
-    <button class="btn text hasic rip" id="btnBack"><svg class="ic sm"><use href="#i-back"/></svg>Kembali</button>
-    <span class="spacer"></span>
-    <button class="btn tonal hasic rip" id="btnVideo" hidden><svg class="ic sm"><use href="#i-video"/></svg>Video</button><button class="btn tonal hasic rip" id="btnLive" hidden><svg class="ic sm"><use href="#i-play"/></svg>Foto Live</button><button class="btn tonal hasic rip" id="btnLiveApi" hidden><svg class="ic sm"><use href="#i-play"/></svg>Foto Live (API)</button><input type="file" id="vidIn" accept="video/*" hidden>
-    <button class="btn hasic rip" id="btnNext">Lanjut<svg class="ic sm"><use href="#i-fwd"/></svg></button>
-  </div></footer>
-</div>
-<div id="busy" hidden><div class="spin"></div><div id="busyTxt">Memproses…</div></div>
-</template>
 <script>
 const API='https://api.nexadev.my.id',UP='https://clooud.my.id/uploder/',DOCS=API;
 const TIMEOUT=120000;
@@ -1447,7 +1057,6 @@ gen:j=>{
 /* ===== daftar tools ===== */
 const IMG='img',LK='link';
 const T=[
-{id:'poster',c:'Generator',n:'Poster Lagu 3D',i:'disc-3',kind:'poster',f:[]},
 {id:'fakeffsquad4',c:'Generator',n:'Fake FF Squad 4',i:'users',kind:'ffsquad4',f:[]},
 {id:'fakeffsquad5',c:'Generator',n:'Fake FF Squad 5 · Lima',i:'users',kind:'ffsquad5',f:[]},
 {id:'fakeffduo',c:'Generator',n:'Fake FF Duo',i:'users',p:'/fakeffduo',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'whya'},{k:'nickname2',l:'Nickname 2',ph:'whyaa'}]},
@@ -1474,7 +1083,7 @@ const T=[
 {id:'komik',c:'Komik',n:'komiku',i:'library',kind:'komik',f:[]},
 {id:'chatgpt',c:'AI',n:'ChatGPT Pro',i:'bot',p:'/ai/chatgptpro',kind:'json',parse:P.gpt,f:[{k:'q',l:'Pertanyaan',ph:'apa itu axios'}]},
 {id:'sholat',c:'Islami',n:'Jadwal Sholat',i:'moon-star',kind:'sholat',f:[]},
-{id:'ff',c:'Stalker',n:'Stalker FF',i:'crosshair',p:'/api/ff',kind:'json',parse:P.ff,f:[{k:'id',l:'UID Free Fire',ph:'7606762852',im:'numeric'}]},
+{id:'ffstalker',c:'Stalker',n:'FF Stalker',i:'crosshair',kind:'ffstalker',f:[]},
 {id:'roblox',c:'Stalker',n:'Stalker Roblox',i:'gamepad-2',p:'/api/roblox',kind:'json',parse:P.rbx,f:[{k:'username',l:'Username Roblox',ph:'Linkmon99',norm:userNorm}]},
 {id:'igstalk',c:'Stalker',n:'Stalker Instagram',i:'at-sign',p:'/api/instagramstalker',kind:'json',parse:P.igs,f:[{k:'username',l:'Username Instagram',ph:'kyzeee48',norm:userNorm}]},
 {id:'removebg',c:'Tools',n:'Remove Background',i:'eraser',p:'/tools/remove/',kind:'img',chk:1,f:[{k:'url',l:'Gambar',t:IMG}]},
@@ -1484,6 +1093,9 @@ const T=[
 {id:'wink',c:'Tools',n:'Wink HD',i:'sparkles',p:'/api/wink',kind:'json',parse:P.wink,f:[{k:'url',l:'Gambar',t:IMG}]},
 {id:'ngl',c:'Tools',n:'NGL',i:'send',p:'/tools/nglspam/',kind:'json',parse:P.gen,f:[{k:'url',l:'Link NGL',t:LK,ph:'https://ngl.link/username'},{k:'pesan',l:'Pesan',ph:'hallo'},{k:'jumlah',l:'Jumlah',d:'1',im:'numeric'}]},
 {id:'uploader',c:'Tools',n:'Uploader',i:'cloud-upload',kind:'uploader',f:[]},
+{id:'hdfoto',c:'Tools',n:'HD Foto',i:'image',kind:'hdfoto',f:[]},
+{id:'mp4live',c:'Tools',n:'MP4 to Foto Live',i:'video',kind:'mp4live',f:[]},
+{id:'musiccard',c:'Tools',n:'Music Card MP4',i:'music-2',kind:'musiccard',f:[]},
 {id:'stiker',c:'Bot',n:'Bot Stiker WA',i:'sticker',kind:'stiker',f:[]},
 {id:'mp3toch',c:'Bot',n:'MP3 ke Saluran',i:'megaphone',kind:'stiker',mode:'ch',f:[]}
 ];
@@ -1920,7 +1532,7 @@ async function fakeFFSquad4(t){
     <p class="hint" style="margin:-4px 0 16px">Masukkan empat nama pemain. Gambar lobby akan dipilih secara acak.</p>
     <form id="ffsquad-form">
       ${[1,2,3,4].map((n)=>`<div class="fl"><label for="ffsquad-name-${n}">Nama Player ${n}</label><input id="ffsquad-name-${n}" maxlength="20" autocomplete="off" placeholder="Masukkan nama player ${n}" required></div>`).join('')}
-      <button class="b p" id="ffsquad-generate" type="submit"><i data-lucide="wand-sparkles"></i>Generate Lobby</button>
+      <button class="b p" id="ffsquad-generate" type="submit"><i data-lucide="sparkles"></i>Generate Lobby</button>
     </form>
     <div id="ffsquad-result"></div>
   </section>`;
@@ -1987,7 +1599,7 @@ async function fakeFFSquad4(t){
     }catch(err){
       out.innerHTML=`<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">${esc(err.message||'Gagal membuat lobby.')}</span><button type="button" class="b sm" id="ffsquad-retry">Coba lagi</button></div>`;
       $('#ffsquad-retry').onclick=()=>form.requestSubmit();ic();
-    }finally{go.disabled=false;go.innerHTML='<i data-lucide="wand-sparkles"></i>Generate Lobby';ic()}
+    }finally{go.disabled=false;go.innerHTML='<i data-lucide="sparkles"></i>Generate Lobby';ic()}
   };
 }
 
@@ -1997,7 +1609,7 @@ async function fakeFFSquad5(t){
     <p class="hint" style="margin:-4px 0 16px">Masukkan lima nama pemain. Lobby Squad 5 akan dipilih secara acak.</p>
     <form id="ffsquad5-form">
       ${[1,2,3,4,5].map((n)=>`<div class="fl"><label for="ffsquad5-name-${n}">Nama Player ${n}</label><input id="ffsquad5-name-${n}" maxlength="20" autocomplete="off" placeholder="Masukkan nama player ${n}" required></div>`).join('')}
-      <button class="b p" id="ffsquad5-generate" type="submit"><i data-lucide="wand-sparkles"></i>Generate Lobby</button>
+      <button class="b p" id="ffsquad5-generate" type="submit"><i data-lucide="sparkles"></i>Generate Lobby</button>
     </form>
     <div id="ffsquad5-result"></div>
   </section>`;
@@ -2055,14 +1667,179 @@ async function fakeFFSquad5(t){
     }catch(err){
       out.innerHTML=`<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">${esc(err.message||'Gagal membuat lobby.')}</span><button type="button" class="b sm" id="ffsquad5-retry">Coba lagi</button></div>`;
       $('#ffsquad5-retry').onclick=()=>form.requestSubmit();ic();
-    }finally{go.disabled=false;go.innerHTML='<i data-lucide="wand-sparkles"></i>Generate Lobby';ic()}
+    }finally{go.disabled=false;go.innerHTML='<i data-lucide="sparkles"></i>Generate Lobby';ic()}
+  };
+}
+
+
+/* ===== Tools baru: HD Foto, MP4 Live, FF Stalker, Music Card ===== */
+const mediaToolCss=`
+<style>
+.media-note{color:var(--muted);font-size:13px;line-height:1.55;margin:-4px 0 16px}
+.media-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:170px;padding:22px;border:1.5px dashed var(--line);border-radius:22px;background:var(--surface2);text-align:center;cursor:pointer;transition:.2s}
+.media-drop:active{transform:scale(.99)}.media-drop .big-ic{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:var(--container);color:var(--primary);font-size:24px}
+.media-drop strong{font-size:15px}.media-drop small{color:var(--muted)}
+.media-status{display:flex;align-items:center;gap:10px;padding:13px 15px;border:1px solid var(--line);border-radius:15px;margin-top:14px;color:var(--muted);font-size:13px}
+.media-preview{width:100%;max-height:390px;object-fit:contain;background:#090909;border-radius:18px;margin-top:14px}
+.media-result{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--surface2)}
+.media-result h3{font-size:16px;margin:0 0 10px}.media-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.compare-wrap{position:relative;overflow:hidden;border-radius:18px;background:#111;line-height:0;--split:50%}
+.compare-wrap img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain}
+.compare-after{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 0 var(--split));}
+.compare-before{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.compare-line{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;transform:translateX(-1px);box-shadow:0 0 0 1px #0008;pointer-events:none}
+.compare-line:after{content:'↔';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:white;color:#171717;font-size:18px;font-weight:700;box-shadow:0 2px 12px #0005}
+.compare-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:9px 2px}
+.media-range{width:100%;accent-color:var(--primary);margin:12px 0 2px}
+.mc-list{display:grid;gap:9px;margin-top:13px}.mc-song{width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface2);color:var(--text);text-align:left;cursor:pointer}
+.mc-song.selected{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}.mc-song img{width:54px;height:54px;object-fit:cover;border-radius:11px;background:var(--container)}
+.mc-song .g1{min-width:0;flex:1}.mc-song b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-song small{display:block;color:var(--muted);margin-top:3px}
+.json-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.json-cell{min-width:0;padding:11px;border-radius:13px;background:var(--surface2);border:1px solid var(--line)}.json-cell small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.json-cell b{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:420px){.json-grid{grid-template-columns:1fr}}
+</style>`;
+function mediaShell(t,body){view.innerHTML=`<section class="pn">${head(t)}${mediaToolCss}${body}</section>`;ic()}
+function mediaError(box,msg){box.innerHTML=`<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">${esc(msg)}</span></div>`;ic()}
+function apiMessage(j){return j?.message||j?.error||j?.msg||j?.result?.message||j?.data?.message||'API gagal memproses permintaan'}
+function deepImageUrl(value,depth=0){
+  if(depth>5||value==null)return '';
+  if(typeof value==='string')return /^(https?:\/\/|data:image\/)/i.test(value)?value:'';
+  if(Array.isArray(value)){for(const x of value){const u=deepImageUrl(x,depth+1);if(u)return u}return ''}
+  if(typeof value==='object'){
+    for(const k of ['hd','hdImage','upscaled','output','result','imageUrl','image_url','url','image','img','src','data']){if(k in value){const u=deepImageUrl(value[k],depth+1);if(u)return u}}
+    for(const v of Object.values(value)){const u=deepImageUrl(v,depth+1);if(u)return u}
+  }
+  return '';
+}
+async function jsonFromUrl(url){
+  const r=await smart(url,{},TIMEOUT,true);let j;
+  try{j=await r.json()}catch{throw new Error('Respons API bukan JSON yang valid')}
+  if(!r.ok||j?.status===false||j?.success===false)throw new Error(apiMessage(j));
+  return j;
+}
+async function binaryFromUrl(url){
+  const r=await smart(url,{},TIMEOUT,true);
+  if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.clone().json();msg=apiMessage(j)}catch{}throw new Error(msg)}
+  const blob=await r.blob();
+  if(/json|text\//i.test(blob.type)){
+    const tx=await blob.text();let j=null;try{j=JSON.parse(tx)}catch{}
+    throw new Error(j?apiMessage(j):(tx.slice(0,180)||'API tidak mengembalikan file'));
+  }
+  return blob;
+}
+
+function hdFoto(t){
+  mediaShell(t,`<p class="media-note">Pilih foto, lalu proses HD akan berjalan otomatis. Foto dikirim ke layanan uploader sementara dan API Nexa untuk diproses.</p>
+  <label class="media-drop" for="hd-file"><span class="big-ic"><i data-lucide="image"></i></span><strong>Pilih foto dari perangkat</strong><small>JPG, PNG, atau WEBP · Maksimal 100 MB</small></label>
+  <input id="hd-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <div id="hd-status"></div><div id="hd-result"></div>`);
+  const input=$('#hd-file'),status=$('#hd-status'),out=$('#hd-result');let originalObject='';
+  input.onchange=async()=>{
+    const file=input.files?.[0];if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast('Pilih foto JPG, PNG, atau WEBP');return}
+    if(file.size>100*1024*1024){toast('Ukuran foto maksimal 100 MB');return}
+    if(originalObject)URL.revokeObjectURL(originalObject);
+    originalObject=URL.createObjectURL(file);out.innerHTML='';
+    status.innerHTML=`<div class="media-status">${SP}<span>Mengunggah foto dan memulai proses HD...</span></div>`;ic();
+    try{
+      const uploaded=await upload(file);
+      status.innerHTML=`<div class="media-status">${SP}<span>Foto diterima. Sedang meningkatkan resolusi...</span></div>`;ic();
+      const j=await jsonFromUrl('https://api.nexadev.my.id/tools/hd/?image='+encodeURIComponent(uploaded));
+      const hd=deepImageUrl(j);
+      if(!hd)throw new Error('API selesai, tetapi URL hasil HD tidak ditemukan pada respons.');
+      status.innerHTML='';
+      out.innerHTML=`<div class="media-result"><h3><i data-lucide="sparkles"></i> Hasil HD Foto</h3>
+        <div class="compare-wrap" id="hd-compare" style="--split:50%"><img class="compare-before" src="${esc(originalObject)}" alt="Foto asli"><img class="compare-after" src="${esc(hd)}" alt="Foto HD"><div class="compare-line"></div></div>
+        <div class="compare-labels"><span>Asli</span><span>HD</span></div><input class="media-range" id="hd-range" type="range" min="0" max="100" value="50" aria-label="Geser pembanding foto">
+        <div class="media-actions"><button class="b p" id="hd-download"><i data-lucide="download"></i>Download Foto HD</button></div></div>`;
+      $('#hd-range').oninput=e=>$('#hd-compare').style.setProperty('--split',e.target.value+'%');
+      $('#hd-download').onclick=()=>dl(hd,'whya-hd-foto.jpg',$('#hd-download'));ic();
+    }catch(e){status.innerHTML='';mediaError(out,e.message||'Gagal memproses foto.');}
+  };
+}
+
+function mp4Live(t){
+  mediaShell(t,`<p class="media-note">Pilih video MP4 maksimal 20 menit, lalu tekan Generate. Video akan diunggah sementara untuk diproses oleh API.</p>
+  <label class="media-drop" for="live-file"><span class="big-ic"><i data-lucide="video"></i></span><strong>Pilih video MP4</strong><small>Durasi maksimal 20 menit · Maksimal 100 MB</small></label>
+  <input id="live-file" type="file" accept="video/mp4,.mp4" hidden>
+  <div id="live-meta"></div><button class="b p" id="live-go" disabled><i data-lucide="sparkles"></i>Generate Foto Live</button><div id="live-result"></div>`);
+  const input=$('#live-file'),meta=$('#live-meta'),go=$('#live-go'),out=$('#live-result');let file=null,duration=0;
+  input.onchange=()=>{
+    file=input.files?.[0]||null;out.innerHTML='';go.disabled=true;duration=0;
+    if(!file)return;
+    if(file.type!=='video/mp4'&&!file.name.toLowerCase().endsWith('.mp4')){file=null;meta.innerHTML='';toast('File harus berformat MP4');return}
+    if(file.size>100*1024*1024){file=null;meta.innerHTML='';toast('Ukuran video maksimal 100 MB');return}
+    const u=URL.createObjectURL(file),v=document.createElement('video');v.preload='metadata';v.src=u;
+    meta.innerHTML=`<div class="media-status">${SP}<span>Membaca durasi video...</span></div>`;ic();
+    v.onloadedmetadata=()=>{duration=v.duration;const valid=Number.isFinite(duration)&&duration<=1200;meta.innerHTML=`<video class="media-preview" controls src="${u}"></video><div class="media-status"><i data-lucide="video"></i><span>${esc(file.name)} · ${(duration/60).toFixed(1)} menit · ${(file.size/1048576).toFixed(1)} MB</span></div>`;go.disabled=!valid;if(!valid)toast('Durasi video melebihi 20 menit');ic()};
+    v.onerror=()=>{meta.innerHTML='';file=null;toast('Video tidak dapat dibaca')};
+  };
+  go.onclick=async()=>{
+    if(!file||!duration||duration>1200)return;
+    go.disabled=true;go.innerHTML=SP+' Mengunggah video...';out.innerHTML='';ic();
+    try{
+      const uploaded=await upload(file);
+      go.innerHTML=SP+' Membuat Foto Live...';ic();
+      const blob=await binaryFromUrl('https://api.nexadev.my.id/api/fotolive/?url='+encodeURIComponent(uploaded));
+      const type=blob.type||'video/mp4',resultBlob=/^video\//i.test(blob.type)?blob:new Blob([blob],{type:'video/mp4'}),url=URL.createObjectURL(resultBlob);
+      const ext=/quicktime/i.test(type)?'mov':'mp4';
+      out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Hasil Foto Live</h3><video class="media-preview" controls playsinline src="${url}"></video><div class="media-actions"><button class="b p" id="live-download"><i data-lucide="download"></i>Download Hasil</button></div></div>`;
+      $('#live-download').onclick=()=>save(resultBlob,'whya-foto-live.'+ext);ic();
+    }catch(e){mediaError(out,e.message||'Gagal mengubah video menjadi Foto Live.')}
+    finally{go.disabled=!file||duration>1200;go.innerHTML='<i data-lucide="sparkles"></i>Generate Foto Live';ic()}
+  };
+}
+
+function ffStalker(t){
+  mediaShell(t,`<p class="media-note">Masukkan UID Free Fire untuk melihat informasi profil yang tersedia dari API.</p>
+  <form id="ffst-form"><div class="fl"><label for="ffst-id">ID Free Fire</label><input id="ffst-id" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Contoh: 12345678" required></div><button class="b p" id="ffst-go" type="submit"><i data-lucide="search"></i>Cari ID</button></form><div id="ffst-result"></div>`);
+  const form=$('#ffst-form'),id=$('#ffst-id'),go=$('#ffst-go'),out=$('#ffst-result');
+  form.onsubmit=async e=>{e.preventDefault();const uid=id.value.trim();if(!/^\d{5,24}$/.test(uid)){id.classList.add('er');toast('Masukkan ID berupa 5–24 angka');return}id.classList.remove('er');go.disabled=true;go.innerHTML=SP+' Mencari profil...';out.innerHTML='<div class="sk"></div>';ic();
+    try{
+      const j=await jsonFromUrl('https://api.nexadev.my.id/api/ff?id='+encodeURIComponent(uid));
+      const d=j.data||j.result||j.profile||j;const pairs=[];
+      const walk=(o,prefix='',depth=0)=>{if(!o||typeof o!=='object'||depth>2)return;for(const [k,v] of Object.entries(o)){if(v==null||v===''||typeof v==='function')continue;if(typeof v==='object'&&!Array.isArray(v)){walk(v,prefix?prefix+'.'+k:k,depth+1);continue}if(Array.isArray(v)){if(v.length)pairs.push([prefix?prefix+'.'+k:k,v.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(', ')]);continue}pairs.push([prefix?prefix+'.'+k:k,String(v)])}};
+      walk(d);const label=k=>k.replace(/([A-Z])/g,' $1').replace(/[._]/g,' ').replace(/^./,x=>x.toUpperCase());
+      const avatar=deepImageUrl({avatar:d.avatar,photo:d.photo,profile:d.profileImage,image:d.image});
+      out.innerHTML=`<div class="media-result"><h3>${esc(d.nickname||d.name||d.username||'Profil Free Fire')}</h3><p class="media-note">UID ${esc(uid)}</p>${avatar?`<img src="${esc(avatar)}" alt="Avatar Free Fire" class="media-preview" style="max-height:220px">`:''}<div class="json-grid">${pairs.slice(0,40).map(([k,v])=>`<div class="json-cell"><small>${esc(label(k))}</small><b>${esc(v)}</b></div>`).join('')||'<p>API tidak mengembalikan detail profil.</p>'}</div></div>`;ic();
+    }catch(e){mediaError(out,e.message||'Profil tidak ditemukan atau API sedang bermasalah.')}
+    finally{go.disabled=false;go.innerHTML='<i data-lucide="search"></i>Cari ID';ic()}
+  };
+}
+
+function musicCard(t){
+  mediaShell(t,`<p class="media-note">Cari judul lagu, pilih salah satu hasil pencarian, lalu generate kartu musik dalam format video MP4.</p>
+  <form id="mc-search"><div class="fl"><label for="mc-query">Judul lagu atau artis</label><input id="mc-query" placeholder="Contoh: Amnesia" autocomplete="off" required></div><button class="b p" id="mc-find" type="submit"><i data-lucide="search"></i>Cari Lagu</button></form>
+  <div id="mc-list"></div><div id="mc-result"></div>`);
+  const form=$('#mc-search'),query=$('#mc-query'),list=$('#mc-list'),out=$('#mc-result'),find=$('#mc-find');let songs=[],selected=-1;
+  form.onsubmit=async e=>{e.preventDefault();const q=query.value.trim();if(!q)return;find.disabled=true;find.innerHTML=SP+' Mencari lagu...';list.innerHTML='<div class="sk"></div>';out.innerHTML='';selected=-1;ic();
+    try{
+      const r=await smart('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=20',{},60000,true);const j=await r.json();songs=(j.results||[]).filter(x=>x.trackName&&x.artistName);
+      if(!songs.length){list.innerHTML='<div class="media-status">Lagu tidak ditemukan. Coba kata kunci lain.</div>';return}
+      list.innerHTML=`<div class="media-note" style="margin:14px 0 0">Pilih satu lagu dari hasil pencarian:</div><div class="mc-list">${songs.map((s,i)=>`<button type="button" class="mc-song" data-song="${i}"><img src="${esc((s.artworkUrl100||'').replace('100x100','300x300'))}" alt=""><span class="g1"><b>${esc(s.trackName)}</b><small>${esc(s.artistName)}${s.collectionName?' · '+esc(s.collectionName):''}</small></span><span class="mc-choice">○</span></button>`).join('')}</div><button class="b p" id="mc-generate" disabled><i data-lucide="sparkles"></i>Generate Music Card</button>`;
+      list.querySelectorAll('[data-song]').forEach(btn=>btn.onclick=()=>{selected=+btn.dataset.song;list.querySelectorAll('[data-song]').forEach(x=>{x.classList.toggle('selected',x===btn);x.querySelector('.mc-choice').textContent=x===btn?'✓':'○'});$('#mc-generate').disabled=false;ic()});
+      $('#mc-generate').onclick=async()=>{
+        if(selected<0)return;const song=songs[selected],g=$('#mc-generate');g.disabled=true;g.innerHTML=SP+' Membuat video MP4...';out.innerHTML='';ic();
+        try{
+          const url='https://api.nexadev.my.id/api/musiccard/?lagu='+encodeURIComponent(song.trackName)+'&artis='+encodeURIComponent(song.artistName);
+          const blob=await binaryFromUrl(url),videoBlob=/^video\//i.test(blob.type)?blob:new Blob([blob],{type:'video/mp4'}),videoUrl=URL.createObjectURL(videoBlob);
+          out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Music Card MP4</h3><div class="media-status"><b>${esc(song.trackName)}</b><span>— ${esc(song.artistName)}</span></div><video class="media-preview" controls playsinline src="${videoUrl}"></video><div class="media-actions"><button class="b p" id="mc-download"><i data-lucide="download"></i>Download MP4</button></div></div>`;
+          $('#mc-download').onclick=()=>save(videoBlob,'music-card-'+song.trackName.replace(/[^\w-]+/g,'-').slice(0,40)+'.mp4');ic();
+        }catch(err){mediaError(out,err.message||'Gagal membuat Music Card')}
+        finally{g.disabled=false;g.innerHTML='<i data-lucide="sparkles"></i>Generate Music Card';ic()}
+      };
+      ic();
+    }catch(err){mediaError(list,err.message||'Gagal mencari lagu')}
+    finally{find.disabled=false;find.innerHTML='<i data-lucide="search"></i>Cari Lagu';ic()}
   };
 }
 
 function tool(t){
   if(t.kind==='ffsquad5')return fakeFFSquad5(t);
   if(t.kind==='ffsquad4')return fakeFFSquad4(t);
-  if(t.kind==='poster')return mountPoster();
+  if(t.kind==='hdfoto')return hdFoto(t);
+  if(t.kind==='mp4live')return mp4Live(t);
+  if(t.kind==='ffstalker')return ffStalker(t);
+  if(t.kind==='musiccard')return musicCard(t);
   if(t.kind==='uploader')return uploader(t);
   if(t.kind==='komik')return komik(t);
   if(t.kind==='stiker')return stiker(t);
@@ -3714,7 +3491,7 @@ function home(){
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
 const rev=()=>$$('.rv:not(.in)').forEach(e=>io.observe(e));
 function route(){
-  kreq++;if(window.__pstStop){window.__pstStop();window.__pstStop=null}closeSheets();$('main').classList.remove('wide');
+  kreq++;closeSheets();$('main').classList.remove('wide');
   $$('body>.sheet').forEach(x=>x.remove());document.body.style.overflow='';
   const p=curH().slice(2).split('/');
   ARGS=p.slice(1).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
@@ -3840,8 +3617,8 @@ const THEMES=[
 ];
 
 /* ---------- pengaturan ---------- */
-const WS_KEY='whya-settings',PIN_KEY='whya-pinned';
-const DEF_SET={theme:'krem',glass:false,ios:false,mot:false,fs:1,splash:true,autoRm:true};
+const WS_KEY='whya-settings';
+const DEF_SET={theme:'krem',glass:false,ios:false,mot:false,fs:1,splash:true};
 let SET={...DEF_SET};
 try{SET={...DEF_SET,...JSON.parse(localStorage.getItem(WS_KEY)||'{}')}}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(WS_KEY,JSON.stringify(SET))}catch(e){}};
@@ -3861,15 +3638,6 @@ function applyWhyaTheme(){
   root.classList.toggle('reduce',!!SET.mot);
   document.body.style.fontSize=[12.5,13.5,15][SET.fs]+'px';
   const m=$('meta[name=theme-color]');if(m)m.content=th.v.bg;
-}
-
-/* ---------- lagu disematkan ---------- */
-function getPins(){try{const a=JSON.parse(localStorage.getItem(PIN_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function setPins(a){try{localStorage.setItem(PIN_KEY,JSON.stringify(a))}catch(e){toast('Penyimpanan penuh')}}
-function togglePin(r){
-  const id=String(r.trackId),p=getPins(),has=p.some(x=>String(x.trackId)===id);
-  if(has){setPins(p.filter(x=>String(x.trackId)!==id));toast('Sematan dilepas')}
-  else{setPins([{trackId:r.trackId,trackName:r.trackName,artistName:r.artistName,artworkUrl100:r.artworkUrl100,trackTimeMillis:r.trackTimeMillis,collectionName:r.collectionName,previewUrl:r.previewUrl},...p].slice(0,50));toast('Disematkan ke atas')}
 }
 
 /* ---------- splash ---------- */
@@ -3897,14 +3665,13 @@ function setTg(k,v){
 function setAct(a){
   if(a==='theme')return openThemes();
   if(a==='fs'){SET.fs=(SET.fs+1)%3;saveSet();applyWhyaTheme();return openSettings()}
-  if(a==='pins')return openPins();
   if(a==='about'){closeSheets();return showSplash(3200)}
   if(a==='docs'){window.open(DOCS,'_blank','noopener');return}
   if(a==='ping'){ping();toast('Mengecek status API…');return}
   if(a==='reset'){if(!confirm('Reset tema dan semua opsi ke awal?'))return;SET={...DEF_SET};saveSet();applyWhyaTheme();openSettings();toast('Pengaturan direset')}
 }
 function openSettings(){
-  const th=curTheme(),n=getPins().length;
+  const th=curTheme();
   const sw=(k,on)=>`<label class="sw"><input type="checkbox" data-tg="${k}"${on?' checked':''}><span></span></label>`;
   const row=(ic,t,sub,ctl)=>`<div class="srow"><span class="sic"><i data-lucide="${ic}"></i></span><span class="st2"><b>${t}</b><span>${sub}</span></span>${ctl}</div>`;
   const btn=(a,ic,t,sub,ctl='<i data-lucide="arrow-right"></i>')=>`<button class="srow" data-act="${a}"><span class="sic"><i data-lucide="${ic}"></i></span><span class="st2"><b>${t}</b><span>${sub}</span></span>${ctl}</button>`;
@@ -3918,8 +3685,6 @@ function openSettings(){
   ${row('zap','Kurangi animasi','Matikan gerak dan transisi',sw('mot',SET.mot))}
   <div class="shh">Fitur</div>
   ${row('sparkles','Splash saat dibuka','Animasi pembuka Whya Tools',sw('splash',SET.splash))}
-  ${row('eraser','Hapus latar otomatis','Jalan setelah lagu dipilih di Poster',sw('autoRm',SET.autoRm))}
-  ${btn('pins','pin','Lagu disematkan',`${n} lagu · tampil paling atas`)}
   ${btn('about','info','Tentang Whya Tools','Putar lagi animasi pembuka')}
   <div class="shh">Lainnya</div>
   ${btn('docs','code-xml','Dokumentasi API','Buka halaman API di tab baru')}
@@ -3939,21 +3704,6 @@ function openThemes(){
   draw();
   el.querySelector('#tg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;g=b.dataset.g;el.querySelectorAll('#tg .chip').forEach(c=>c.classList.toggle('on',c===b));draw()});
   el.querySelector('#tgrid').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;SET.theme=b.dataset.th;saveSet();applyWhyaTheme();draw();toast('Tema: '+curTheme().name)});
-}
-function openPins(){
-  const p=getPins();
-  const list=p.length?p.map(x=>`<div class="srow"><span class="sic">${x.artworkUrl100?`<img src="${esc(x.artworkUrl100)}" alt="">`:'<i data-lucide="music"></i>'}</span><span class="st2"><b>${esc(x.trackName)}</b><span>${esc(x.artistName)}</span></span><button class="ghost" data-unpin="${esc(x.trackId)}" aria-label="Lepas sematan"><i data-lucide="trash-2"></i></button></div>`).join(''):'<p class="hint" style="padding:16px 2px">Belum ada lagu disematkan. Di tool Poster Lagu 3D, ketuk ikon pin pada hasil pencarian.</p>';
-  const el=openSheet('Lagu disematkan',list,'pins');
-  el.querySelector('.pnl').addEventListener('click',e=>{const b=e.target.closest('[data-unpin]');if(!b)return;setPins(getPins().filter(x=>String(x.trackId)!==b.dataset.unpin));openPins()});
-}
-
-/* ---------- poster: pemasangan di shadow DOM (CSS & markup tidak bentrok dengan tool lain) ---------- */
-function mountPoster(){
-  view.innerHTML='<div id="pst" class="pst-host"></div>';
-  const host=$('#pst'),root=host.attachShadow({mode:'open'});
-  root.appendChild($('#pst-tpl').content.cloneNode(true));
-  $('main').classList.add('wide');
-  initPoster(root,host);
 }
 
 /* ---------- init Whya ---------- */
@@ -3978,817 +3728,6 @@ document.addEventListener('click',e=>{
 if(location.hash.startsWith('#/'))history.replaceState(null,'',location.hash.slice(1));
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#/')){history.replaceState(null,'',location.hash.slice(1));route()}});
 
-function initPoster(root,host){
-/* =========================================================
-   POSTER LAGU 3D — satu file, tanpa build
-   foto → lagu → potong subjek → atur poster → PNG / video
-   ========================================================= */
-const $=s=>root.querySelector(s), $$=s=>[...root.querySelectorAll(s)];
-const IC=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const FONT='Roboto,system-ui,-apple-system,"Segoe UI",sans-serif';
-const FORMATS={'9:16':{w:1080,h:1920,label:'9:16'},'4:5':{w:1080,h:1350,label:'4:5'},'1:1':{w:1080,h:1080,label:'1:1'},'16:9':{w:1920,h:1080,label:'16:9'}};
-const LAYOUTS={around:'Mengelilingi',fan:'Kipas',classic:'Klasik',cascade:'Tangga',stack:'Tumpukan',arc:'Lengkung',carousel:'Karusel 3D',floor:'Lantai',scatter:'Melayang'};
-const STYLES={
-  player:{label:'Pemutar',asp:.6,base:.38,r:.075,depth:.045},
-  cover:{label:'Cover 3D',asp:1,base:.46,r:.06,depth:.08},
-  title:{label:'Cover + judul',asp:1,base:.46,r:.06,depth:.08},
-  vinyl:{label:'Piringan hitam',asp:1,base:.40,r:.05,depth:.05,vinyl:true},
-};
-const BIGFONTS={tebal:['Tebal','900 {s}px Roboto,system-ui,sans-serif'],serif:['Serif','700 {s}px Georgia,"Times New Roman",serif'],padat:['Padat','700 {s}px Impact,"Arial Narrow",sans-serif'],mono:['Mono','800 {s}px ui-monospace,Menlo,Consolas,monospace']};
-const ACCENTS=['#ff4d6d','#ff9f1c','#f1c40f','#2ec4b6','#4cc9f0','#7b6cf6','#c77dff','#9bb52a','#ffffff'];
-const MAXSONG=5, OM=Math.PI*2/6;
-
-const state={
-  step:1,maxStep:1,photo:null,songs:[],seed:'#6750a4',dark:isDarkTheme(),
-  alpha0:null,maskCv:null,strokes:[],refine:{feather:1,grow:0},tool:'view',view:'cut',brush:{size:70},
-  cutout:null,cutOff:{x:0,y:0},sil:null,mask:null,
-  fmt:'9:16',layout:'around',cardStyle:'player',cardScale:1,cards:[],sig:'',
-  sub:{cx:.5,cy:.5,s:.95,z:-1000,flip:false,outline:0,glow:35},
-  sel:null,
-  bg:{mode:'photo',blur:18,dark:35,zoom:1,px:0,py:0,lock:true,vignette:45,grain:20,accent:'auto',cardGlow:35,spark:true},
-  text:{title:'',sub:'',big:'',bigFont:'tebal',bigSize:22,bigY:42,bigOp:90,bigOutline:false},
-  anim:false,
-};
-
-/* ---------- util ---------- */
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), rad=d=>d*Math.PI/180;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mk(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;}
-function loadImg(url,cors){return new Promise((res,rej)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url;});}
-async function loadRemote(url){try{const r=await fetch(url,{mode:'cors'});if(!r.ok)throw 0;return await loadImg(URL.createObjectURL(await r.blob()));}catch(e){try{return await loadImg(url,true);}catch(e2){return null;}}}
-const toBlob=(c,t='image/png',q)=>new Promise(r=>c.toBlob(r,t,q));
-
-function busy(on,txt){$('#busy').hidden=!on;if(txt)$('#busyTxt').textContent=txt;}
-const hexToRgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};
-const rgbToHex=c=>'#'+c.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
-const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
-const hashStr=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);};
-function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function rr(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
-function drawCover(x,img,dx,dy,dw,dh){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.max(dw/iw,dh/ih),sw=dw/s,sh=dh/s;x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);}
-
-/* =========================================================
-   TEMA MATERIAL YOU (palet tonal dari foto, via OKLCH)
-   ========================================================= */
-const s2l=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);};
-const l2s=c=>{c=clamp(c,0,1);return 255*(c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055);};
-function rgb2oklch(rgb){const[r,g,b]=rgb.map(s2l);
-  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
-  const L=.2104542553*l+.793617785*m-.0040720468*s,A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;return[L,Math.hypot(A,B),Math.atan2(B,A)];}
-function oklch2lin(L,C,H){const a=C*Math.cos(H),b=C*Math.sin(H);
-  const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
-  return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];}
-function toneColor(H,C,tone){const Y=tone>8?Math.pow((tone+16)/116,3):tone/903.3,L=Math.cbrt(Y);let c=C,v=oklch2lin(L,c,H),i=0;
-  while(!v.every(x=>x>=-.0005&&x<=1.0005)&&i++<40){c*=.93;v=oklch2lin(L,c,H);}return rgbToHex(v.map(l2s));}
-function buildScheme(seed,dark){
-  const[,C,H]=rgb2oklch(hexToRgb(seed)),cp=clamp(C,.1,.17);
-  const P=t=>toneColor(H,cp,t),S=t=>toneColor(H,cp/3,t),T=t=>toneColor(H+1.05,cp*.6,t),N=t=>toneColor(H,.012,t),V=t=>toneColor(H,.022,t);
-  return dark?{'primary':P(80),'on-primary':P(20),'primary-container':P(30),'on-primary-container':P(90),'secondary':S(80),'secondary-container':S(30),'on-secondary-container':S(90),'tertiary':T(80),'tertiary-container':T(30),'on-tertiary-container':T(90),
-    'surface':N(6),'surface-container-lowest':N(4),'surface-container-low':N(10),'surface-container':N(12),'surface-container-high':N(17),'surface-container-highest':N(22),'on-surface':N(90),'on-surface-variant':V(80),'outline':V(60),'outline-variant':V(30)}
-  :{'primary':P(40),'on-primary':P(100),'primary-container':P(90),'on-primary-container':P(10),'secondary':S(40),'secondary-container':S(90),'on-secondary-container':S(10),'tertiary':T(40),'tertiary-container':T(90),'on-tertiary-container':T(10),
-    'surface':N(98),'surface-container-lowest':N(100),'surface-container-low':N(96),'surface-container':N(94),'surface-container-high':N(92),'surface-container-highest':N(90),'on-surface':N(10),'on-surface-variant':V(30),'outline':V(50),'outline-variant':V(80)};
-}
-function applyTheme(){
-  const sc=buildScheme(state.seed,state.dark),st=host.style;
-  const MDV={surface:'var(--bg)','surface-container-lowest':'var(--bg)','surface-container-low':'var(--cd)','surface-container':'var(--cd)','surface-container-high':'var(--in)','surface-container-highest':'var(--in)','on-surface':'var(--fg)','on-surface-variant':'var(--mut)',outline:'var(--mut)','outline-variant':'var(--ln)',primary:'var(--ac)','on-primary':'var(--dkf)','primary-container':'color-mix(in srgb,var(--ac) 22%,var(--bg))','on-primary-container':'var(--fg)',secondary:'var(--mut)','secondary-container':'color-mix(in srgb,var(--ac) 14%,var(--cd))','on-secondary-container':'var(--fg)',tertiary:'var(--ac)','tertiary-container':'color-mix(in srgb,var(--ac) 14%,var(--cd))','on-tertiary-container':'var(--fg)'};
-  for(const k in MDV)st.setProperty('--md-'+k,MDV[k]);
-  host.style.colorScheme=state.dark?'dark':'light';
-  
-}
-function computeAccent(src){
-  const c=mk(40,40),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,40,40);
-  const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0,ws=0;
-  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),s=(mx-mn)/(mx||1),w=.04+s*s;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;ws+=w;}
-  if(!ws)return'#6750a4';
-  const[L,C,H]=rgb2oklch([r/ws,g/ws,b/ws]);return rgbToHex(oklch2lin(clamp(L,.55,.75),clamp(C,.1,.2),H).map(l2s).map((v,i,a)=>v));
-}
-const accentHex=()=>state.bg.accent==='auto'?state.seed:state.bg.accent;
-const accentRgb=()=>hexToRgb(accentHex());
-
-/* ripple */
-root.addEventListener('pointerdown',e=>{const b=e.target.closest('.rip');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,sp=document.createElement('span');
-  sp.className='rp';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600);});
-
-/* =========================================================
-   TEKSTUR KARTU
-   ========================================================= */
-const fmtTime=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
-function fitText(x,t,maxW){if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t.trim()+'…';}
-function tri(x,cx,cy,s,dir){x.beginPath();x.moveTo(cx+dir*s,cy);x.lineTo(cx-dir*s*.8,cy-s*.95);x.lineTo(cx-dir*s*.8,cy+s*.95);x.closePath();x.fill();}
-function speaker(x,cx,cy,s,wave){x.beginPath();x.moveTo(cx-s,cy-s*.35);x.lineTo(cx-s*.4,cy-s*.35);x.lineTo(cx+s*.2,cy-s*.8);x.lineTo(cx+s*.2,cy+s*.8);x.lineTo(cx-s*.4,cy+s*.35);x.lineTo(cx-s,cy+s*.35);x.closePath();x.fill();
-  if(wave){x.lineWidth=2.5;x.beginPath();x.arc(cx+s*.2,cy,s*.55,-.9,.9);x.stroke();x.beginPath();x.arc(cx+s*.2,cy,s*.95,-.9,.9);x.stroke();}}
-function drawNote(x,cx,cy,s){x.save();x.translate(cx,cy);x.beginPath();x.ellipse(-s*.18,s*.3,s*.26,s*.19,-.45,0,7);x.fill();x.fillRect(s*.02,-s*.42,s*.1,s*.78);
-  x.beginPath();x.moveTo(s*.12,-s*.42);x.bezierCurveTo(s*.4,-s*.3,s*.45,-s*.1,s*.32,s*.08);x.bezierCurveTo(s*.4,-s*.12,s*.3,-s*.22,s*.12,-s*.2);x.closePath();x.fill();x.restore();}
-function paintArt(x,song,px,py,w,h){
-  if(song.img){drawCover(x,song.img,px,py,w,h);return;}
-  const hue=hashStr(song.id)%360,g=x.createLinearGradient(px,py,px+w,py+h);g.addColorStop(0,`hsl(${hue} 65% 55%)`);g.addColorStop(1,`hsl(${(hue+50)%360} 60% 28%)`);
-  x.fillStyle=g;x.fillRect(px,py,w,h);x.fillStyle='rgba(255,255,255,.85)';drawNote(x,px+w/2,py+h/2,h*.5);
-}
-function buildPlayer(song){
-  const W=600,H=1000,c=mk(W,H),x=c.getContext('2d');
-  rr(x,0,0,W,H,W*.075);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#3e3f45');g.addColorStop(.5,'#2a2b30');g.addColorStop(1,'#1d1e22');x.fillStyle=g;x.fill();
-  x.save();rr(x,0,0,W,H,W*.075);x.clip();x.lineWidth=5;x.strokeStyle='rgba(255,255,255,.16)';x.stroke();x.restore();
-  x.save();rr(x,36,36,528,528,30);x.clip();paintArt(x,song,36,36,528,528);x.restore();
-  x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<3;i++)x.fillRect(38+i*9,[596,588,592][i],5,[10,18,14][i]>>0?[10,18,14][i]:10);
-  x.textAlign='left';x.fillStyle='rgba(255,255,255,.5)';x.font=`500 23px ${FONT}`;x.fillText('Sedang diputar',70,606);
-  x.fillStyle='#fff';x.font=`700 45px ${FONT}`;x.fillText(fitText(x,song.title,440),36,662);
-  x.fillStyle='rgba(255,255,255,.62)';x.font=`500 31px ${FONT}`;x.fillText(fitText(x,song.artist,440),36,708);
-  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.lineJoin='round';x.beginPath();const hx=538,hy=668,hs=17;
-  x.moveTo(hx,hy+hs*.9);x.bezierCurveTo(hx-hs*1.6,hy-hs*.2,hx-hs*.8,hy-hs*1.3,hx,hy-hs*.4);x.bezierCurveTo(hx+hs*.8,hy-hs*1.3,hx+hs*1.6,hy-hs*.2,hx,hy+hs*.9);x.stroke();
-  const dur=song.ms||(180000+hashStr(song.id)%80000),p=song.prog;
-  x.fillStyle='rgba(255,255,255,.25)';rr(x,36,764,528,7,3.5);x.fill();x.fillStyle='#fff';rr(x,36,764,Math.max(8,528*p),7,3.5);x.fill();x.beginPath();x.arc(36+528*p,767.5,10,0,7);x.fill();
-  x.fillStyle='rgba(255,255,255,.55)';x.font=`500 22px ${FONT}`;x.textAlign='left';x.fillText(fmtTime(dur*p),36,812);x.textAlign='right';x.fillText('-'+fmtTime(dur*(1-p)),564,812);
-  x.fillStyle='#fff';tri(x,170,876,20,-1);tri(x,196,876,20,-1);rr(x,283,852,13,48,4);x.fill();rr(x,306,852,13,48,4);x.fill();tri(x,404,876,20,1);tri(x,430,876,20,1);
-  x.fillStyle='rgba(255,255,255,.6)';x.strokeStyle='rgba(255,255,255,.6)';speaker(x,54,950,14,false);speaker(x,548,950,14,true);
-  x.fillStyle='rgba(255,255,255,.22)';rr(x,92,946,404,8,4);x.fill();x.fillStyle='rgba(255,255,255,.85)';rr(x,92,946,404*.62,8,4);x.fill();
-  return c;
-}
-function buildCover(song,withTitle){
-  const S=800,c=mk(S,S),x=c.getContext('2d'),r=S*.06;
-  x.save();rr(x,0,0,S,S,r);x.clip();paintArt(x,song,0,0,S,S);
-  const sg=x.createLinearGradient(0,0,S*.06,0);sg.addColorStop(0,'rgba(255,255,255,.3)');sg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sg;x.fillRect(0,0,S*.06,S);
-  if(withTitle){const bg=x.createLinearGradient(0,S*.55,0,S);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(0,0,0,.85)');x.fillStyle=bg;x.fillRect(0,S*.55,S,S*.45);
-    x.textAlign='left';x.fillStyle='#fff';x.font=`700 58px ${FONT}`;x.fillText(fitText(x,song.title,S-220),44,S-102);x.fillStyle='rgba(255,255,255,.78)';x.font=`500 38px ${FONT}`;x.fillText(fitText(x,song.artist,S-220),44,S-50);
-    x.fillStyle='#fff';x.beginPath();x.arc(S-86,S-86,40,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(S-98,S-108);x.lineTo(S-98,S-64);x.lineTo(S-62,S-86);x.closePath();x.fill();}
-  x.restore();x.save();rr(x,1.5,1.5,S-3,S-3,r);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.2)';x.stroke();x.restore();return c;
-}
-function buildDisc(song){
-  const S=800,R=S/2,c=mk(S,S),x=c.getContext('2d');
-  x.save();x.beginPath();x.arc(R,R,R-2,0,7);x.clip();
-  const g=x.createRadialGradient(R,R,0,R,R,R);g.addColorStop(0,'#1c1c20');g.addColorStop(1,'#09090b');x.fillStyle=g;x.fillRect(0,0,S,S);
-  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;for(let r=150;r<R-8;r+=7){x.beginPath();x.arc(R,R,r,0,7);x.stroke();}
-  if(x.createConicGradient){const cg=x.createConicGradient(.6,R,R);[[0,0],[.08,.18],[.16,0],[.5,0],[.58,.15],[.66,0],[1,0]].forEach(([o,a])=>cg.addColorStop(o,`rgba(255,255,255,${a})`));x.fillStyle=cg;x.fillRect(0,0,S,S);}
-  x.save();x.beginPath();x.arc(R,R,132,0,7);x.clip();paintArt(x,song,R-132,R-132,264,264);x.restore();
-  x.fillStyle='#0d0d0f';x.beginPath();x.arc(R,R,14,0,7);x.fill();x.restore();
-  x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=3;x.beginPath();x.arc(R,R,R-3,0,7);x.stroke();return c;
-}
-function buildMips(c){const m=[c];let cur=c;while(cur.width>150){const n=mk(cur.width>>1,cur.height>>1),nx=n.getContext('2d');nx.imageSmoothingQuality='high';nx.drawImage(cur,0,0,n.width,n.height);m.push(n);cur=n;}return m;}
-function pickMip(m,px){for(let i=m.length-1;i>=0;i--)if(m[i].width>=px)return m[i];return m[0];}
-function songTex(song,key){
-  song.tex=song.tex||{};
-  if(!song.tex[key]){const c=key==='disc'?buildDisc(song):key==='player'?buildPlayer(song):buildCover(song,key==='title');song.tex[key]=buildMips(c);}
-  return song.tex[key];
-}
-async function prepareSongs(){await Promise.all(state.songs.map(async s=>{if(!s.img&&s.art&&!s.tried){s.tried=true;s.img=await loadRemote(s.art);s.tex=null;}}));}
-
-/* =========================================================
-   RENDER 3D
-   ========================================================= */
-function cardGeom(c,fmt){const st=STYLES[state.cardStyle],U=Math.min(fmt.w,fmt.h*.56),w=U*st.base*c.s*state.cardScale;return{w,h:w/st.asp,cx:c.cx*fmt.w,cy:c.cy*fmt.h,st};}
-function makeXf(g,c){
-  const rx=rad(c.rx),ry=rad(c.ry),rz=rad(c.rz),cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz),D=g.w*3.2;
-  return(x,y,z=0)=>{const y1=y*cx-z*sx,z1=y*sx+z*cx,x2=x*cy+z1*sy,z2=-x*sy+z1*cy,x3=x2*cz-y1*sz,y3=x2*sz+y1*cz,sc=D/(D-z2);return[g.cx+x3*sc,g.cy+y3*sc,sc];};
-}
-function rrRing(hw,hh,r,n){const pts=[],cs=[[hw-r,-(hh-r),-90],[hw-r,hh-r,0],[-(hw-r),hh-r,90],[-(hw-r),-(hh-r),180]];
-  for(const[cx,cy,a0]of cs)for(let i=0;i<=n;i++){const a=rad(a0+90*i/n);pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return pts;}
-function polyPath(ctx,pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();}
-function cardFront(c,fmt){const g=cardGeom(c,fmt),xf=makeXf(g,c);return rrRing(g.w/2,g.h/2,g.w*g.st.r,5).map(p=>xf(p[0],p[1],0));}
-function pointInPoly(p,pts){let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>p.y)!==(b[1]>p.y)&&p.x<(b[0]-a[0])*(p.y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
-function triDraw(ctx,img,p0,p1,p2,e){
-  const cx=(p0[0]+p1[0]+p2[0])/3,cy=(p0[1]+p1[1]+p2[1])/3,ex=p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*e,p[1]+dy/l*e];};
-  const a=ex(p0),b=ex(p1),c=ex(p2),e1x=p1[2]-p0[2],e1y=p1[3]-p0[3],e2x=p2[2]-p0[2],e2y=p2[3]-p0[3],f1x=p1[0]-p0[0],f1y=p1[1]-p0[1],f2x=p2[0]-p0[0],f2y=p2[1]-p0[1];
-  const det=e1x*e2y-e2x*e1y;if(!det)return;
-  const A=(f1x*e2y-f2x*e1y)/det,C=(f2x*e1x-f1x*e2x)/det,B=(f1y*e2y-f2y*e1y)/det,D=(f2y*e1x-f1y*e2x)/det,E=p0[0]-A*p0[2]-C*p0[3],F=p0[1]-B*p0[2]-D*p0[3];
-  const u0=Math.max(0,Math.floor(Math.min(p0[2],p1[2],p2[2])-2)),v0=Math.max(0,Math.floor(Math.min(p0[3],p1[3],p2[3])-2)),u1=Math.min(img.width,Math.ceil(Math.max(p0[2],p1[2],p2[2])+2)),v1=Math.min(img.height,Math.ceil(Math.max(p0[3],p1[3],p2[3])+2));
-  if(u1<=u0||v1<=v0)return;
-  ctx.save();ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.clip();ctx.transform(A,B,C,D,E,F);ctx.drawImage(img,u0,v0,u1-u0,v1-v0,u0,v0,u1-u0,v1-v0);ctx.restore();
-}
-function drawMesh(ctx,tex,xf,hw,hh,cols,rows,K){
-  const tw=tex.width,th=tex.height,pts=[];
-  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const p=xf(-hw+2*hw*i/cols,-hh+2*hh*j/rows,0);pts.push([p[0],p[1],tw*i/cols,th*j/rows]);}
-  const e=.6/K,w=cols+1;
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=pts[j*w+i],b=pts[j*w+i+1],c=pts[(j+1)*w+i],d=pts[(j+1)*w+i+1];triDraw(ctx,tex,a,b,c,e);triDraw(ctx,tex,b,d,c,e);}
-}
-function star(ctx,x,y,r){
-  ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
-  const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.22,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();
-  for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rd=i%2===0?r:r*.13;ctx.lineTo(Math.cos(a)*rd,Math.sin(a)*rd);}ctx.closePath();ctx.fill();ctx.restore();
-}
-function animCard(c,i,t){const p=i*1.7;return{...c,cx:c.cx+Math.sin(t*OM+p)*.004,cy:c.cy+Math.sin(t*OM*2+p)*.007,ry:c.ry+Math.sin(t*OM+p*1.3)*4,rz:c.rz+Math.sin(t*OM*2+p)*1.6,rx:c.rx+Math.cos(t*OM+p)*2};}
-function drawCard(ctx,c0,i,fmt,K,q,t){
-  const c=t!==undefined?animCard(c0,i,t):c0,g=cardGeom(c,fmt),st=g.st,xf=makeXf(g,c),hw=g.w/2,hh=g.h/2,r=g.w*st.r,depth=g.w*st.depth;
-  const ring=rrRing(hw,hh,r,7),proj=z=>ring.map(p=>xf(p[0],p[1],z)),back=proj(-depth),front=proj(0),ac=accentRgb(),glow=state.bg.cardGlow/100;
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=g.w*.22*K;ctx.shadowOffsetY=g.w*.12*K;ctx.fillStyle='#111';polyPath(ctx,back);ctx.fill();ctx.restore();
-  if(glow>0){ctx.save();ctx.shadowColor=rgba(ac,Math.min(1,glow*1.1));ctx.shadowBlur=g.w*.34*K*(.4+glow);ctx.fillStyle='#111';polyPath(ctx,back);ctx.fill();ctx.restore();}
-  if(st.vinyl){ // piringan hitam mengintip dari sampul
-    const ox=g.w*.47,dh=g.w*.46,xd=(x,y,z=0)=>xf(x+ox,y,z-depth*.9),pts=[];
-    for(let k=0;k<40;k++){const a=k/40*Math.PI*2;pts.push(xd(Math.cos(a)*dh,Math.sin(a)*dh,0));}
-    ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=g.w*.12*K;ctx.shadowOffsetY=g.w*.05*K;ctx.fillStyle='#000';polyPath(ctx,pts);ctx.fill();ctx.restore();
-    drawMesh(ctx,pickMip(songTex(c.song,'disc'),dh*2*K),xd,dh,dh,8,8,K);
-  }
-  for(let k=0;k<=8;k++){const tt=k/8,v=[20+90*tt,21+91*tt,24+98*tt];ctx.fillStyle=`rgb(${v[0]|0},${v[1]|0},${v[2]|0})`;polyPath(ctx,proj(-depth+depth*tt));ctx.fill();}
-  const key=state.cardStyle==='vinyl'?'cover':state.cardStyle;
-  drawMesh(ctx,pickMip(songTex(c.song,key),g.w*K),xf,hw,hh,q.cols,q.rows,K);
-  ctx.save();polyPath(ctx,front);ctx.clip();
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of front){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}
-  const gl=ctx.createLinearGradient(x0,y0,x1,y1);gl.addColorStop(0,'rgba(255,255,255,.22)');gl.addColorStop(.32,'rgba(255,255,255,.04)');gl.addColorStop(.6,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(255,255,255,.09)');
-  ctx.fillStyle=gl;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore();
-  ctx.save();polyPath(ctx,front);ctx.lineWidth=2.2;ctx.strokeStyle='rgba(255,255,255,.24)';ctx.stroke();ctx.restore();
-  if(state.bg.spark){const p=xf(-hw+r*.45,-hh+r*.45,0),tw=t!==undefined?.85+.15*Math.sin(t*OM*3+i):1;star(ctx,p[0],p[1],g.w*.16*tw);}
-}
-/* ----- foto latar & subjek ----- */
-function bgRect(fmt){const p=state.photo.canvas,b=state.bg,sc=Math.max(fmt.w/p.width,fmt.h/p.height)*b.zoom,w=p.width*sc,h=p.height*sc;
-  return{x:(fmt.w-w)/2+b.px*(w-fmt.w)/2,y:(fmt.h-h)/2+b.py*(h-fmt.h)/2,w,h,sc};}
-const lockedNow=()=>state.bg.lock&&state.cutout&&state.bg.mode==='photo'&&!state.sub.flip;
-function applyLock(fmt){
-  if(!lockedNow())return;const P=bgRect(fmt),cut=state.cutout,o=state.cutOff,w=cut.width*P.sc,h=cut.height*P.sc,base=Math.min(fmt.w*.92/cut.width,fmt.h*.8/cut.height);
-  state.sub.s=P.sc/base;state.sub.cx=(P.x+o.x*P.sc+w/2)/fmt.w;state.sub.cy=(P.y+o.y*P.sc+h/2)/fmt.h;
-}
-function subRect(fmt){const cut=state.cutout,base=Math.min(fmt.w*.92/cut.width,fmt.h*.8/cut.height),sc=base*state.sub.s,w=cut.width*sc,h=cut.height*sc;return{x:state.sub.cx*fmt.w-w/2,y:state.sub.cy*fmt.h-h/2,w,h};}
-function getSil(){if(state.sil)return state.sil;const c=mk(state.cutout.width,state.cutout.height),x=c.getContext('2d');x.drawImage(state.cutout,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return state.sil=c;}
-function drawSubject(ctx,fmt,K,t){
-  const r=subRect(fmt),s=state.sub,dy=(t!==undefined&&!lockedNow())?Math.sin(t*OM)*fmt.h*.004*(state.liveRec?3:1):0,y=r.y+dy;
-  ctx.save();if(s.flip){ctx.translate(r.x*2+r.w,0);ctx.scale(-1,1);}
-  if(s.outline>0){const sil=getSil();for(let k=0;k<24;k++){const a=k/24*Math.PI*2;ctx.drawImage(sil,r.x+Math.cos(a)*s.outline,y+Math.sin(a)*s.outline,r.w,r.h);}}
-  if(s.glow>0){ctx.save();ctx.shadowColor=rgba(accentRgb(),Math.min(1,s.glow/100));ctx.shadowBlur=90*K*(.3+s.glow/100);ctx.drawImage(state.cutout,r.x,y,r.w,r.h);ctx.restore();}
-  ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=50*K;ctx.shadowOffsetY=24*K;ctx.drawImage(state.cutout,r.x,y,r.w,r.h);ctx.restore();
-}
-const blurCache=new Map();
-function getBlurred(){
-  const p=state.photo.canvas,blur=state.bg.blur;if(blur<=0)return p;
-  const key=state.photo.id+'|'+blur;if(blurCache.has(key))return blurCache.get(key);
-  const f=1+blur/3;let cur=mk(Math.max(6,p.width/f),Math.max(6,p.height/f));cur.getContext('2d').drawImage(p,0,0,cur.width,cur.height);
-  while(cur.width<p.width||cur.height<p.height){const n=mk(Math.min(p.width,cur.width*2),Math.min(p.height,cur.height*2)),nx=n.getContext('2d');nx.imageSmoothingQuality='high';nx.drawImage(cur,0,0,n.width,n.height);cur=n;}
-  if(blurCache.size>5)blurCache.delete(blurCache.keys().next().value);blurCache.set(key,cur);return cur;
-}
-let grainPat=null;
-function drawBackground(ctx,fmt,K){
-  const{w:W,h:H}=fmt,ac=accentRgb(),b=state.bg;
-  ctx.fillStyle='#0a0b0e';ctx.fillRect(0,0,W,H);
-  if(b.mode==='photo'){const P=bgRect(fmt);ctx.drawImage(getBlurred(),P.x,P.y,P.w,P.h);ctx.fillStyle=`rgba(0,0,0,${b.dark/100})`;ctx.fillRect(0,0,W,H);}
-  else if(b.mode==='gradient'){
-    const[,C,Hh]=rgb2oklch(ac),mkc=(dh,tone)=>hexToRgb(toneColor(Hh+dh,Math.max(.1,C),tone));
-    const lg=ctx.createLinearGradient(0,0,W,H);lg.addColorStop(0,rgba(mkc(0,22),1));lg.addColorStop(1,rgba(mkc(.7,10),1));ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
-    [[.2,.2,mkc(.5,55)],[.85,.5,mkc(-.5,45)],[.3,.9,mkc(0,50)]].forEach(([x,y,c])=>{const R=Math.max(W,H)*.6,g=ctx.createRadialGradient(W*x,H*y,0,W*x,H*y,R);g.addColorStop(0,rgba(c,.6));g.addColorStop(1,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);});
-  }else{ctx.fillStyle=toneColor(rgb2oklch(ac)[2],.04,8);ctx.fillRect(0,0,W,H);}
-  const R=Math.max(W,H)*.62,gr=ctx.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,R);gr.addColorStop(0,rgba(ac,.42));gr.addColorStop(.5,rgba(ac,.13));gr.addColorStop(1,rgba(ac,0));
-  ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.restore();
-  if(b.vignette>0){const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.55);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${b.vignette/100*.85})`);ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
-}
-function drawBigText(ctx,fmt,K){
-  const t=state.text;if(!t.big)return;const txt=t.big.toUpperCase(),f=BIGFONTS[t.bigFont][1],size=fmt.w*t.bigSize/100;
-  ctx.save();ctx.font=f.replace('{s}',size);ctx.textAlign='center';ctx.textBaseline='middle';
-  const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(ctx.measureText(n).width>fmt.w*.94&&cur){lines.push(cur);cur=w;}else cur=n;}if(cur)lines.push(cur);
-  const lh=size*.98,y0=fmt.h*t.bigY/100-(lines.length-1)*lh/2;ctx.globalAlpha=t.bigOp/100;
-  lines.forEach((l,i)=>{const y=y0+i*lh;if(t.bigOutline){ctx.lineWidth=Math.max(2,size*.025);ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(l,fmt.w/2,y);}else{ctx.fillStyle='#fff';ctx.fillText(l,fmt.w/2,y);}});
-  ctx.restore();
-}
-function drawText(ctx,fmt,K){
-  const t=state.text;if(!t.title&&!t.sub)return;const base=Math.min(fmt.w,fmt.h*.56);
-  ctx.save();ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=20*K;let y=fmt.h*.955;
-  const fit=(txt,wt,size)=>{let s=size;ctx.font=`${wt} ${s}px ${FONT}`;while(ctx.measureText(txt).width>fmt.w*.9&&s>10){s-=2;ctx.font=`${wt} ${s}px ${FONT}`;}};
-  if(t.sub){fit(t.sub,500,base*.032);ctx.fillStyle='rgba(255,255,255,.78)';ctx.fillText(t.sub,fmt.w/2,y);y-=base*.055;}
-  if(t.title){fit(t.title,800,base*.062);ctx.fillStyle='#fff';ctx.fillText(t.title,fmt.w/2,y);}ctx.restore();
-}
-function drawGrain(ctx,fmt){
-  const g=state.bg.grain;if(g<=0)return;
-  if(!grainPat){const n=mk(256,256),x=n.getContext('2d'),id=x.createImageData(256,256);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}x.putImageData(id,0,0);grainPat=ctx.createPattern(n,'repeat');}
-  ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=g/100*.35;ctx.fillStyle=grainPat;ctx.fillRect(0,0,fmt.w,fmt.h);ctx.restore();
-}
-function drawSelection(ctx,fmt){
-  if(state.sel===null)return;ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.9)';
-  if(state.sel==='sub'){if(state.cutout){const r=subRect(fmt);ctx.strokeRect(r.x,r.y,r.w,r.h);}}
-  else if(state.cards[state.sel]){polyPath(ctx,cardFront(state.cards[state.sel],fmt));ctx.stroke();}ctx.restore();
-}
-function layerOrder(){const it=state.cards.map((c,i)=>({k:i,z:c.z}));if(state.cutout)it.push({k:'sub',z:state.sub.z});it.sort((a,b)=>a.z-b.z);return it.map(x=>x.k);}
-/* watermark: ikon + teks WhyaTools di bawah tengah, hanya pada hasil simpan (gambar / video / foto live) */
-const WM_IMG=new Image();WM_IMG.src='data:image/png;base64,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';
-function drawWM(ctx,w,h){
-  const u=Math.max(w,h)/1000,fs=Math.round(40*u),ih=Math.round(fs*1.85),pad=Math.round(34*u),gap=Math.round(fs*.42);
-  ctx.save();
-  ctx.font='700 '+fs+'px "Instrument Sans", system-ui, sans-serif';
-  const label='WhyaTools',tw=ctx.measureText(label).width,total=(WM_IMG.complete&&WM_IMG.naturalWidth?ih+gap:0)+tw;
-  const x0=(w-total)/2,y=h-pad-ih;
-  ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=Math.round(14*u);ctx.shadowOffsetY=Math.round(3*u);
-  let x=x0;
-  if(WM_IMG.complete&&WM_IMG.naturalWidth){ctx.drawImage(WM_IMG,x,y,ih,ih);x+=ih+gap}
-  ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.textAlign='left';
-  ctx.fillText(label,x,y+ih/2+fs*.04);
-  ctx.restore();
-}
-
-function render(ctx,outW,outH,o={}){renderCore(ctx,outW,outH,o);if(o.export||o.vid)drawWM(ctx,outW,outH);}
-function renderCore(ctx,outW,outH,o={}){renderCore(ctx,outW,outH,o);if(o.export||o.vid)drawWM(ctx,outW,outH);}
-function renderCore(ctx,outW,outH,o={}){
-  const fmt=FORMATS[state.fmt],K=outW/fmt.w,t=o.t,q=o.export?{cols:16,rows:24}:o.vid?{cols:8,rows:12}:o.fast?{cols:6,rows:9}:{cols:9,rows:14};
-  applyLock(fmt);
-  ctx.save();ctx.setTransform(K,0,0,K,0,0);ctx.clearRect(0,0,fmt.w,fmt.h);
-  drawBackground(ctx,fmt,K);drawBigText(ctx,fmt,K);
-  for(const L of layerOrder()){if(L==='sub')drawSubject(ctx,fmt,K,t);else drawCard(ctx,state.cards[L],L,fmt,K,q,t);}
-  if(state.bg.z==='front'&&state.bg.mode==='photo'){const P=bgRect(fmt);ctx.save();ctx.globalAlpha=.35;ctx.drawImage(getBlurred(),P.x,P.y,P.w,P.h);ctx.restore();}
-  drawText(ctx,fmt,K);drawGrain(ctx,fmt);
-  if(!o.export&&!o.vid)drawSelection(ctx,fmt);
-  ctx.restore();
-}
-
-/* ---------- 9 susunan ---------- */
-function makeSlots(name,n,rng){
-  let sub={cx:.5,cy:.5,s:.95,z:-1000};
-  if(n===1)return{S:[{x:.5,y:.78,s:.9,rx:8,ry:-12,rz:-4,z:1}],sub};
-  const S=[];
-  if(name==='fan'){const sp=Math.min(.68,.22*(n-1));for(let i=0;i<n;i++){const t=(i/(n-1)-.5)*2;S.push({x:.5+t*sp/2,y:.77+t*t*.035,s:n>=5?.68:.74,rx:6,ry:-t*14,rz:t*13,z:10-Math.abs(t)*5});}sub={cx:.5,cy:.4,s:.8,z:-1000};}
-  else if(name==='classic'){const P=[{x:.5,y:.47,s:1,rx:4,ry:0,rz:0,z:10},{x:.27,y:.2,s:.78,rx:6,ry:18,rz:-6,z:2},{x:.77,y:.19,s:.78,rx:6,ry:-18,rz:5,z:3},{x:.75,y:.76,s:.78,rx:-4,ry:-16,rz:-4,z:4},{x:.27,y:.77,s:.78,rx:-4,ry:16,rz:5,z:1}];for(let i=0;i<n;i++)S.push(P[i]);}
-  else if(name==='cascade'){for(let i=0;i<n;i++){const t=i/(n-1);S.push({x:.24+.52*t,y:.17+.64*t,s:.66,rx:6,ry:-16,rz:-5,z:i});}}
-  else if(name==='stack'){for(let i=0;i<n;i++)S.push({x:.5+(i-(n-1)/2)*.03,y:.74-i*.022,s:.8,rx:10,ry:-8,rz:(i%2?1:-1)*(3+i*1.4),z:i});sub={cx:.5,cy:.36,s:.8,z:-1000};}
-  else if(name==='arc'){for(let i=0;i<n;i++){const t=i/(n-1),a=rad(200+140*t);S.push({x:.5+.38*Math.cos(a),y:.46+.3*Math.sin(a),s:.6,rx:6,ry:-Math.cos(a)*28,rz:(a-Math.PI*1.5)*20,z:i});}sub={cx:.5,cy:.58,s:.85,z:-1000};}
-  else if(name==='carousel'){for(let i=0;i<n;i++){const th=Math.PI*2*i/n+.35,c=Math.cos(th);S.push({x:.5+.36*Math.sin(th),y:.64+.045*c,s:.5+.28*(c+1)/2,rx:6,ry:-Math.sin(th)*38,rz:0,z:c*10});}sub={cx:.5,cy:.45,s:.85,z:0};}
-  else if(name==='floor'){const a=Math.ceil(n/2),b=n-a,row=(k,y,off,z)=>Array.from({length:k},(_,i)=>({x:.5+(i-(k-1)/2)*.3+off,y,s:.66,rx:58,ry:0,rz:(i%2?2:-2),z}));S.push(...row(a,.73,0,1),...row(b,.89,.0,3).map(c=>({...c,x:c.x+0.02})));sub={cx:.5,cy:.36,s:.8,z:-1000};}
-  else if(name==='scatter'){const A=[[.25,.16],[.77,.3],[.2,.56],[.78,.66],[.5,.86]];for(let i=0;i<n;i++)S.push({x:A[i][0]+(rng()-.5)*.06,y:A[i][1]+(rng()-.5)*.05,s:.55+rng()*.2,rx:(rng()-.5)*24,ry:(rng()-.5)*60,rz:(rng()-.5)*40,z:i});}
-  else{const L=Math.ceil(n/2),R=n-L,ys=k=>Array.from({length:k},(_,i)=>k===1?.5:.17+.66*i/(k-1)),yl=ys(L),yr=ys(R),s=n>=5?.62:n===4?.68:.72;
-    for(let i=0;i<n;i++){const left=i%2===0,k=i>>1;S.push({x:left?.2:.8,y:left?yl[k]-.012:yr[k]+.028,s,rx:4,ry:left?18:-18,rz:left?-4:4,z:i});}}
-  return{S,sub};
-}
-function applyLayout(name,seed){
-  state.layout=name;const fmt=FORMATS[state.fmt],U=Math.min(fmt.w,fmt.h*.56),n=state.songs.length,{S,sub}=makeSlots(name,n,mulberry(seed||hashStr(state.sig)+7));
-  state.cards=state.songs.map((s,i)=>{const m=S[i];return{song:s,cx:.5+(m.x-.5)*U/fmt.w,cy:m.y,s:m.s,rx:m.rx,ry:m.ry,rz:m.rz,z:m.z};});
-  Object.assign(state.sub,sub);state.sel=null;
-}
-function randomize(){
-  const names=Object.keys(LAYOUTS),styles=Object.keys(STYLES);
-  state.cardStyle=styles[Math.random()*styles.length|0];applyLayout(names[Math.random()*names.length|0],Math.random()*1e9|0);
-  state.cards.forEach(c=>{c.cx=clamp(c.cx+(Math.random()-.5)*.04,.08,.92);c.cy=clamp(c.cy+(Math.random()-.5)*.04,.08,.92);c.rz+=(Math.random()-.5)*10;c.ry+=(Math.random()-.5)*12;});
-  state.bg.accent=Math.random()<.4?'auto':ACCENTS[Math.random()*ACCENTS.length|0];state.bg.cardGlow=20+(Math.random()*55|0);
-  syncUI();requestRender();commit();
-}
-
-/* ---------- riwayat (undo) ---------- */
-const hist=[];
-const snap=()=>JSON.stringify({c:state.cards.map(c=>[c.cx,c.cy,c.s,c.rx,c.ry,c.rz,c.z]),sub:state.sub,bg:state.bg,text:state.text,style:state.cardStyle,layout:state.layout,fmt:state.fmt,cs:state.cardScale});
-function commit(){const s=snap();if(hist[hist.length-1]!==s){hist.push(s);if(hist.length>40)hist.shift();}$('#btnUndo').disabled=hist.length<2;}
-function undo(){if(hist.length<2)return;hist.pop();const o=JSON.parse(hist[hist.length-1]);
-  if(o.c.length===state.cards.length)o.c.forEach((v,i)=>Object.assign(state.cards[i],{cx:v[0],cy:v[1],s:v[2],rx:v[3],ry:v[4],rz:v[5],z:v[6]}));
-  Object.assign(state.sub,o.sub);Object.assign(state.bg,o.bg);Object.assign(state.text,o.text);state.cardStyle=o.style;state.layout=o.layout;state.cardScale=o.cs;
-  if(o.fmt!==state.fmt){state.fmt=o.fmt;resizeCanvas();}syncUI();syncZ();requestRender();$('#btnUndo').disabled=hist.length<2;}
-
-/* ---------- penjadwal render ---------- */
-const cv=$('#cv'),cctx=cv.getContext('2d');let raf=0,fineT=0,wantFast=false,animRaf=0,animT0=0;
-function requestRender(fast=false){
-  if(state.step!==4||!state.photo||state.anim)return;wantFast=wantFast||fast;if(raf)return;
-  raf=requestAnimationFrame(()=>{raf=0;const f=wantFast;wantFast=false;render(cctx,cv.width,cv.height,{fast:f});if(f){clearTimeout(fineT);fineT=setTimeout(()=>render(cctx,cv.width,cv.height,{}),180);}});
-}
-function animLoop(){if(!state.anim||state.step!==4)return;render(cctx,cv.width,cv.height,{fast:true,t:((performance.now()-animT0)/1000)%6});animRaf=requestAnimationFrame(animLoop);}
-function setAnim(on){state.anim=on;cancelAnimationFrame(animRaf);$('#btnAnim').innerHTML=IC(on?'pause':'play');$('#btnAnim').classList.toggle('on',on);if(on){animT0=performance.now();animLoop();}else requestRender();}
-function resizeCanvas(){const f=FORMATS[state.fmt],pv=1100/Math.max(f.w,f.h);cv.width=Math.round(f.w*pv);cv.height=Math.round(f.h*pv);$('#pwrap').style.setProperty('--r',f.w/f.h);}
-
-/* ---------- interaksi poster ---------- */
-const itemOf=s=>s==='sub'?state.sub:state.cards[s];
-function toPoster(e){const f=FORMATS[state.fmt],r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*f.w,y:(e.clientY-r.top)/r.height*f.h};}
-function hitSub(p,fmt){if(!state.cutout||!state.mask)return false;const r=subRect(fmt);if(p.x<r.x||p.y<r.y||p.x>r.x+r.w||p.y>r.y+r.h)return false;
-  const m=state.mask;let u=(p.x-r.x)/r.w;if(state.sub.flip)u=1-u;const mx=Math.min(m.w-1,Math.floor(u*m.w)),my=Math.min(m.h-1,Math.floor((p.y-r.y)/r.h*m.h));return m.d[(my*m.w+mx)*4+3]>40;}
-function hitTest(p){const fmt=FORMATS[state.fmt];applyLock(fmt);const ord=layerOrder();
-  for(let k=ord.length-1;k>=0;k--){const L=ord[k];if(L==='sub'){if(hitSub(p,fmt))return'sub';}else if(pointInPoly(p,cardFront(state.cards[L],fmt)))return L;}return null;}
-const ptrs=new Map();let drag=null,pinch=null,moved=false;
-cv.addEventListener('pointerdown',e=>{
-  cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
-  if(ptrs.size===1){const p=toPoster(e),hit=hitTest(p);state.sel=hit;syncItemPanel();
-    if(hit!==null){const it=itemOf(hit);drag={sx:p.x,sy:p.y,cx:it.cx,cy:it.cy,px:state.bg.px,py:state.bg.py};}else drag=null;requestRender(true);}
-  else if(ptrs.size===2&&state.sel!==null){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:itemOf(state.sel).s,z:state.bg.zoom};drag=null;}
-});
-cv.addEventListener('pointermove',e=>{
-  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const fmt=FORMATS[state.fmt];moved=true;
-  if(ptrs.size===2&&pinch&&state.sel!==null){const[a,b]=[...ptrs.values()],k=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;
-    if(state.sel==='sub'&&lockedNow())state.bg.zoom=clamp(pinch.z*k,1,3);else itemOf(state.sel).s=clamp(pinch.s*k,.25,2.2);requestRender(true);}
-  else if(drag&&ptrs.size===1&&state.sel!==null){const p=toPoster(e),dx=p.x-drag.sx,dy=p.y-drag.sy;
-    if(state.sel==='sub'&&lockedNow()){const P=bgRect(fmt),mx=(P.w-fmt.w)/2,my=(P.h-fmt.h)/2;if(mx>1)state.bg.px=clamp(drag.px+dx/mx,-1,1);if(my>1)state.bg.py=clamp(drag.py+dy/my,-1,1);}
-    else{const it=itemOf(state.sel);it.cx=clamp(drag.cx+dx/fmt.w,-.1,1.1);it.cy=clamp(drag.cy+dy/fmt.h,-.1,1.1);}requestRender(true);}
-});
-const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0){drag=null;syncItemPanel();requestRender(false);if(moved)commit();}};
-cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
-cv.addEventListener('wheel',e=>{if(state.sel===null)return;e.preventDefault();const k=e.deltaY<0?1.05:.95;
-  if(state.sel==='sub'&&lockedNow())state.bg.zoom=clamp(state.bg.zoom*k,1,3);else{const it=itemOf(state.sel);it.s=clamp(it.s*k,.25,2.2);}syncItemPanel();requestRender(true);},{passive:false});
-
-/* =========================================================
-   LANGKAH 1 — FOTO
-   ========================================================= */
-async function loadPhoto(file){
-  if(!file||!file.type.startsWith('image/')){toast('Pilih file gambar');return;}
-  try{
-    const img=await loadImg(URL.createObjectURL(file)),sc=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=mk(img.naturalWidth*sc,img.naturalHeight*sc);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    state.photo={canvas:c,id:Date.now()};state.alpha0=null;state.maskCv=null;state.strokes=[];state.cutout=null;state.mask=null;state.sil=null;state.sig='';state.bg.px=state.bg.py=0;state.bg.zoom=1;blurCache.clear();
-    const p=$('#photoPrev');p.src=c.toDataURL('image/jpeg',.85);p.hidden=false;$('#dropEmpty').hidden=true;
-    state.seed=computeAccent(c);applyTheme();$('#palCard').hidden=false;updateNav();
-  }catch(e){toast('Foto tidak bisa dibuka');}
-}
-$('#file').addEventListener('change',e=>loadPhoto(e.target.files[0]));
-$('#fileCam').addEventListener('change',e=>loadPhoto(e.target.files[0]));
-$('#btnCam').onclick=()=>$('#fileCam').click();
-const drop=$('#drop');['dragenter','dragover'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add('over');}));
-['dragleave','drop'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove('over');}));drop.addEventListener('drop',e=>loadPhoto(e.dataTransfer.files[0]));
-
-
-/* =========================================================
-   LANGKAH 2 — LAGU
-   ========================================================= */
-let lastResults=[],searchTok=0;const audio=new Audio();let playingId=null;
-audio.onended=()=>{playingId=null;renderResults();};
-function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Math.random().toString(36).slice(2),s=document.createElement('script'),t=setTimeout(()=>{clean();rej(new Error('timeout'));},10000);
-  function clean(){clearTimeout(t);delete window[cb];s.remove();}window[cb]=d=>{clean();res(d);};s.onerror=()=>{clean();rej(new Error('jsonp'));};s.src=url+'&callback='+cb;document.head.appendChild(s);});}
-async function getJSON(u){try{return await(await fetch(u)).json();}catch(e){return await jsonp(u);}}
-async function searchSongs(q){const base=`https://itunes.apple.com/search?media=music&entity=song&limit=25&term=${encodeURIComponent(q)}`;let d=await getJSON(base+'&country=ID');if(!d.results||!d.results.length)d=await getJSON(base);return d.results||[];}
-async function doSearch(){
-  const q=$('#q').value.trim();if(!q)return;const tok=++searchTok,box=$('#results');box.innerHTML='<div class="note">Mencari…</div>';
-  try{const l=await searchSongs(q);if(tok!==searchTok)return;lastResults=l;renderResults();}
-  catch(e){if(tok!==searchTok)return;box.innerHTML='<div class="note">Gagal terhubung ke pencarian lagu. Periksa internet, atau tambah lagu secara manual.</div>';}
-}
-function showDefault(){lastResults=getPins();renderResults(true)}
-function renderResults(pm){
-  const box=$('#results');box.innerHTML='';
-  pm=pm===undefined?!$('#q').value.trim():pm;
-  const pins=new Set(getPins().map(x=>String(x.trackId)));
-  const arr=[...lastResults].sort((a,b)=>(pins.has(String(b.trackId))-pins.has(String(a.trackId))));
-  if(!arr.length){box.innerHTML=`<div class="note">${pm?'Belum ada lagu disematkan. Cari lagu lalu ketuk ikon pin.':'Lagu tidak ditemukan. Coba kata kunci lain.'}</div>`;return}
-  if(pm)box.insertAdjacentHTML('beforeend','<p class="hint" style="margin:6px 2px 2px">Lagu disematkan · tampil paling atas</p>');
-  arr.forEach(r=>{
-    const id=String(r.trackId),added=state.songs.some(s=>s.id===id),pinned=pins.has(id),pl=playingId===r.trackId,row=document.createElement('div');
-    row.className='res';
-    row.innerHTML=`<div class="art rip"><img loading="lazy" alt="" src="${esc(r.artworkUrl100||'')}">${r.previewUrl?`<div class="pv">${IC(pl?'pause':'play')}</div>`:''}</div><div class="meta"><b>${esc(r.trackName)}</b><span>${esc(r.artistName)}${r.collectionName?' · '+esc(r.collectionName):''}</span></div><button class="tbtn pinb rip${pinned?' on':''}" aria-label="${pinned?'Lepas sematan':'Sematkan'}">${IC('pin')}</button><button class="tbtn rip ${added?'on':''}" aria-label="${added?'Hapus':'Tambah'}">${IC(added?'check':'add')}</button>`;
-    row.querySelector('.pinb').onclick=()=>{togglePin(r);if(pm)showDefault();else renderResults(false)};
-    row.querySelector('.tbtn:not(.pinb)').onclick=()=>toggleSong(r);
-    row.querySelector('.art').onclick=()=>{if(!r.previewUrl)return;if(playingId===r.trackId){audio.pause();playingId=null}else{audio.src=r.previewUrl;audio.play().catch(()=>toast('Cuplikan tidak bisa diputar'));playingId=r.trackId}renderResults(pm)};
-    box.appendChild(row);
-  });
-}
-function toggleSong(r){
-  const id=String(r.trackId),i=state.songs.findIndex(s=>s.id===id);
-  if(i>=0)state.songs.splice(i,1);else{if(state.songs.length>=MAXSONG){toast('Maksimal 5 lagu');return;}
-    state.songs.push({id,title:r.trackName,artist:r.artistName,ms:r.trackTimeMillis,thumb:r.artworkUrl100,art:(r.artworkUrl100||'').replace(/\d+x\d+bb/,'600x600bb'),img:null,prog:.18+(hashStr(id)%55)/100});}
-  renderChosen();renderResults();updateNav();
-}
-function renderChosen(){
-  $('#count').textContent=state.songs.length+'/'+MAXSONG;const box=$('#chosen');box.innerHTML='';
-  state.songs.forEach(s=>{const d=document.createElement('div');d.className='cchip';d.innerHTML=(s.thumb?`<img alt="" src="${esc(s.thumb)}">`:'<div class="ph"></div>')+`<span>${esc(s.title)}</span><button aria-label="Hapus">${IC('close','sm')}</button>`;
-    d.querySelector('button').onclick=()=>{state.songs=state.songs.filter(x=>x!==s);renderChosen();renderResults();updateNav();};box.appendChild(d);});
-}
-$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch();}});
-let qT;$('#q').addEventListener('input',()=>{$('#btnClear').hidden=!$('#q').value;clearTimeout(qT);qT=setTimeout(()=>{if($('#q').value.trim().length>=2)doSearch();else if(!$('#q').value.trim())showDefault();},500);});
-$('#btnClear').onclick=()=>{$('#q').value='';$('#btnClear').hidden=true;showDefault();$('#q').focus();};
-$('#btnManual').onclick=async()=>{
-  const t=$('#mTitle').value.trim(),a=$('#mArtist').value.trim(),f=$('#mFile').files[0];if(!t){toast('Isi judul lagu');return;}if(state.songs.length>=MAXSONG){toast('Maksimal 5 lagu');return;}
-  let img=null,thumb='';if(f){try{thumb=URL.createObjectURL(f);img=await loadImg(thumb);}catch(e){}}
-  const id='m'+Date.now();state.songs.push({id,title:t,artist:a||'Artis',ms:0,thumb,art:'',img,prog:.18+(hashStr(id)%55)/100});
-  $('#mTitle').value=$('#mArtist').value='';$('#mFile').value='';renderChosen();renderResults();updateNav();toast('Lagu ditambahkan');
-};
-
-/* =========================================================
-   LANGKAH 3 — POTONG SUBJEK (AI + perhalus + kuas)
-   ========================================================= */
-const cutCv=$('#cutCv');let brushPos=null,curStroke=null;
-function boxBlur(a,w,h,r){
-  const t=new Uint8ClampedArray(a.length),k=2*r+1;
-  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let x=-r;x<=r;x++)s+=a[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[o+x]=s/k;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)];}}
-  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/k;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x];}}
-}
-function stamp(mx,s,x,y){const R=s.size/2,g=mx.createRadialGradient(x,y,R*.55,x,y,R);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');
-  mx.globalCompositeOperation=s.mode==='erase'?'destination-out':'source-over';mx.fillStyle=g;mx.beginPath();mx.arc(x,y,R,0,7);mx.fill();mx.globalCompositeOperation='source-over';}
-function stampSeg(mx,s,a,b){const st=Math.max(2,s.size*.18),n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/st));for(let i=0;i<=n;i++)stamp(mx,s,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n);}
-function rebuildMask(){
-  if(!state.alpha0)return;const w=state.photo.canvas.width,h=state.photo.canvas.height,al=new Uint8ClampedArray(state.alpha0),{feather,grow}=state.refine;
-  if(grow!==0){const r=Math.abs(grow);boxBlur(al,w,h,r);if(grow>0)for(let i=0;i<al.length;i++)al[i]=Math.min(255,al[i]*3);else for(let i=0;i<al.length;i++)al[i]=Math.max(0,(al[i]-200)*5);}
-  if(feather>0)boxBlur(al,w,h,feather);
-  if(!state.maskCv||state.maskCv.width!==w)state.maskCv=mk(w,h);const mx=state.maskCv.getContext('2d'),id=mx.createImageData(w,h),d=id.data;
-  for(let i=0,j=0;i<al.length;i++,j+=4){d[j]=d[j+1]=d[j+2]=255;d[j+3]=al[i];}mx.putImageData(id,0,0);
-  for(const s of state.strokes){stamp(mx,s,s.pts[0].x,s.pts[0].y);for(let i=1;i<s.pts.length;i++)stampSeg(mx,s,s.pts[i-1],s.pts[i]);}
-}
-function trimCanvas(src){
-  const w=src.width,h=src.height,x=src.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
-  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)if(d[(y*w+xx)*4+3]>10){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y;}
-  if(x1<0)return null;const o=mk(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(src,x0,y0,o.width,o.height,0,0,o.width,o.height);return{c:o,x:x0,y:y0};
-}
-function commitCut(){
-  if(!state.maskCv)return;const p=state.photo.canvas,full=mk(p.width,p.height),x=full.getContext('2d',{willReadFrequently:true});
-  x.drawImage(p,0,0);x.globalCompositeOperation='destination-in';x.drawImage(state.maskCv,0,0);
-  const t=trimCanvas(full);state.sil=null;
-  if(!t){state.cutout=null;state.mask=null;return;}
-  state.cutout=t.c;state.cutOff={x:t.x,y:t.y};const m=mk(96,96*t.c.height/t.c.width),mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(t.c,0,0,m.width,m.height);
-  state.mask={w:m.width,h:m.height,d:mx.getImageData(0,0,m.width,m.height).data};
-}
-function drawCutPreview(){
-  if(!state.photo)return;const p=state.photo.canvas;if(cutCv.width!==p.width||cutCv.height!==p.height){cutCv.width=p.width;cutCv.height=p.height;}
-  const x=cutCv.getContext('2d');x.clearRect(0,0,p.width,p.height);x.drawImage(p,0,0);
-  if(state.maskCv&&state.view==='cut'){x.globalCompositeOperation='destination-in';x.drawImage(state.maskCv,0,0);x.globalCompositeOperation='source-over';}
-  if(brushPos&&state.tool!=='view'){x.strokeStyle='#fff';x.lineWidth=Math.max(2,p.width/400);x.beginPath();x.arc(brushPos.x,brushPos.y,state.brush.size/2,0,7);x.stroke();}
-  $('#btnRemove').innerHTML=IC('sparkle')+(state.alpha0?'Ulangi hapus latar':'Hapus latar otomatis');
-  $('#refine').hidden=!state.alpha0;
-}
-function showProg(p,t){$('#prog').hidden=false;$('#barFill').style.width=Math.round(p*100)+'%';$('#progTxt').textContent=t;}
-function setAlpha0(a){state.alpha0=a;state.strokes=[];state.refine={feather:1,grow:0};setRange('rFeather',1);setRange('rGrow',0);rebuildMask();commitCut();drawCutPreview();
-  $('#cutMsg').textContent=state.cutout?'Latar berhasil dihapus. Perhalus tepi atau pakai kuas jika perlu, lalu Lanjut.':'Subjek tidak terdeteksi. Coba cara lain.';}
-function alphaFromCanvas(c,w,h){const t=mk(w,h),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h).data,a=new Uint8ClampedArray(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];return a;}
-async function aiImgly(photo){
-  const mod=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm'),rb=mod.removeBackground||mod.default;
-  const out=await rb(await toBlob(photo,'image/png'),{progress:(key,cur,tot)=>{const p=tot?cur/tot:0;showProg(p,(String(key).startsWith('fetch')?'Mengunduh model AI (sekali saja) ':'Memproses foto ')+Math.round(p*100)+'%');}});
-  return alphaFromCanvas(await loadImg(URL.createObjectURL(out)),photo.width,photo.height);
-}
-async function aiRmbg(photo){
-  showProg(0,'Mencoba model cadangan…');
-  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3');T.env.allowLocalModels=false;
-  const model=await T.AutoModel.from_pretrained('briaai/RMBG-1.4',{config:{model_type:'custom'},dtype:'q8',progress_callback:p=>{if(p&&p.progress!=null)showProg(p.progress/100,'Mengunduh model cadangan '+Math.round(p.progress)+'%');}});
-  const proc=await T.AutoProcessor.from_pretrained('briaai/RMBG-1.4',{config:{do_normalize:true,do_pad:false,do_rescale:true,do_resize:true,image_mean:[.5,.5,.5],feature_extractor_type:'ImageFeatureExtractor',image_std:[1,1,1],resample:2,rescale_factor:1/255,size:{width:1024,height:1024}}});
-  const url=URL.createObjectURL(await toBlob(photo,'image/png')),img=await T.RawImage.fromURL(url);showProg(.95,'Memproses foto…');
-  const{pixel_values}=await proc(img),{output}=await model({input:pixel_values}),mask=await T.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(photo.width,photo.height);
-  return new Uint8ClampedArray(mask.data);
-}
-let removing=false;
-/* batas waktu tiap tahap: kalau macet, lanjut ke cadangan, tidak berhenti di satu persen */
-const withTimeout=(p,ms,label)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+' terlalu lama')),ms))]);
-/* 1) API utama: unggah foto ke uploader, lalu minta API remove latar (tanpa kunci).
-   Menerima balasan berupa gambar langsung, atau JSON yang berisi URL gambar. */
-async function apiCut(canvas){
-  const blob=await toBlob(canvas,'image/jpeg',.92);
-  const url=await upload(new File([blob],'poster-foto.jpg',{type:'image/jpeg'}));
-  const r=await smart(API+'/tools/remove/?url='+encodeURIComponent(url),{},TIMEOUT,true);
-  const ct=(r.headers&&r.headers.get&&r.headers.get('content-type'))||'';
-  let src;
-  if(ct.includes('json')){
-    const j=await r.json();
-    const u=j.url||j.result||j.image||j.data?.url||j.data?.image;
-    if(!u)throw new Error('API tidak mengirim gambar: '+JSON.stringify(j).slice(0,140));
-    src=await (await fetch(u)).blob();
-  }else src=await r.blob();
-  if(!src||src.size<200)throw new Error('API mengirim data kosong');
-  const img=await loadImg(URL.createObjectURL(src));
-  return alphaFromCanvas(img,canvas.width,canvas.height);
-}
-/* 2) pembantu gratis (imgly, jalan di browser, tanpa kunci): hanya merapikan piksel tepi semi-transparan */
-async function edgeClean(canvas,a){
-  const m=await aiImgly(canvas);
-  for(let i=0;i<a.length;i++)if(a[i]>0&&a[i]<255&&m[i]<a[i])a[i]=m[i];
-  return a;
-}
-async function autoRemove(){
-  if(removing||!state.photo)return;removing=true;
-  const btn=$('#btnRemove');btn.disabled=true;$('#cutMsg').textContent='';
-  showProg(.05,'Mengirim foto ke API…');
-  let why='';
-  try{
-    let a=null;
-    try{a=await withTimeout(apiCut(state.photo.canvas),45000,'API')}catch(e){console.warn('api',e);why=e.message||String(e)}
-    if(!a){
-      showProg(.3,'API sibuk, memakai model lokal…');
-      for(const fn of[aiImgly,aiRmbg]){
-        try{a=await withTimeout(fn(state.photo.canvas),90000,'Model lokal');if(a)break}
-        catch(e){console.warn(e);why+=' | '+(e.message||e)}
-      }
-    }
-    if(!a)throw new Error('no-mask');
-    showProg(.9,'Merapikan tepi…');
-    try{a=await withTimeout(edgeClean(state.photo.canvas,a),30000,'Perapihan tepi')}catch(e){console.warn('edge',e)}
-    try{a=cleanAlpha(a,state.photo.canvas.width,state.photo.canvas.height)}catch(e){console.warn('clean',e)}
-    setAlpha0(a);
-  }catch(e){
-    $('#cutMsg').textContent='Latar belum bisa dihapus'+(why?' ('+why.slice(0,160)+')':'')+'. Cek koneksi lalu tekan “Hapus latar otomatis” lagi, atau lanjut tanpa memotong.';
-  }finally{removing=false;btn.disabled=false;$('#prog').hidden=true}
-}
-$('#btnRemove').onclick=()=>autoRemove();
-/* rapikan hasil potongan: buang bintik kecil, isi lubang kecil, lalu haluskan tepi 1px */
-function cleanAlpha(a,w,h){
-  const n=w*h,on=new Uint8Array(n);for(let i=0;i<n;i++)on[i]=a[i]>127?1:0;
-  const lab=new Int32Array(n).fill(-1),sizes=[];const st=new Int32Array(n);
-  for(let i=0;i<n;i++){
-    if(!on[i]||lab[i]>=0)continue;
-    const id=sizes.length;let sp=0,cnt=0;st[sp++]=i;lab[i]=id;
-    while(sp){const p=st[--sp];cnt++;const x=p%w,y=(p-x)/w;
-      if(x>0&&on[p-1]&&lab[p-1]<0){lab[p-1]=id;st[sp++]=p-1}
-      if(x<w-1&&on[p+1]&&lab[p+1]<0){lab[p+1]=id;st[sp++]=p+1}
-      if(y>0&&on[p-w]&&lab[p-w]<0){lab[p-w]=id;st[sp++]=p-w}
-      if(y<h-1&&on[p+w]&&lab[p+w]<0){lab[p+w]=id;st[sp++]=p+w}}
-    sizes.push(cnt);
-  }
-  if(!sizes.length)return a;
-  const big=Math.max(...sizes),keep=new Uint8Array(n);
-  for(let i=0;i<n;i++)if(lab[i]>=0&&sizes[lab[i]]>=big*.02)keep[i]=1;
-  /* isi lubang: yang tidak terhubung ke tepi gambar dianggap bagian subjek */
-  const out0=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
-  const seed=p=>{if(!keep[p]&&!out0[p]){out0[p]=1;q[qt++]=p}};
-  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}
-  for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
-  while(qh<qt){const p=q[qh++],x=p%w,y=(p-x)/w;
-    if(x>0)seed(p-1);if(x<w-1)seed(p+1);if(y>0)seed(p-w);if(y<h-1)seed(p+w)}
-  for(let i=0;i<n;i++)if(!keep[i]&&!out0[i])keep[i]=1;
-  /* tepi: rata-rata 3x3 supaya tidak keras */
-  const out=new Uint8ClampedArray(n);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!keep[i]){out[i]=0;continue}
-    let s=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;c++;s+=keep[yy*w+xx]}
-    out[i]=Math.round(s/c*255)}
-  return out;
-}
-function chromaAlpha(src,tol){
-  const w=src.width,h=src.height,c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);const d=x.getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=0;
-  const add=i=>{r+=d[i];g+=d[i+1];b+=d[i+2];n++;};for(let i=0;i<w;i++){add(i*4);add(((h-1)*w+i)*4);}for(let j=0;j<h;j++){add(j*w*4);add((j*w+w-1)*4);}
-  r/=n;g/=n;b/=n;const thr=(tol/100*220)**2,vis=new Uint8Array(w*h),st=new Int32Array(w*h);let sp=0;
-  const near=p=>{const i=p*4,dr=d[i]-r,dg=d[i+1]-g,db=d[i+2]-b;return dr*dr+dg*dg+db*db<thr;},push=p=>{if(!vis[p]&&near(p)){vis[p]=1;st[sp++]=p;}};
-  for(let i=0;i<w;i++){push(i);push((h-1)*w+i);}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1);}
-  while(sp){const p=st[--sp],px=p%w,py=(p/w)|0;if(px>0)push(p-1);if(px<w-1)push(p+1);if(py>0)push(p-w);if(py<h-1)push(p+w);}
-  const a=new Uint8ClampedArray(w*h);for(let i=0;i<a.length;i++)a[i]=vis[i]?0:255;return a;
-}
-$('#btnChroma').onclick=()=>{if(!state.photo)return;setAlpha0(chromaAlpha(state.photo.canvas,+$('#tol').value));$('#cutMsg').textContent+=' Jika masih ada sisa latar, naikkan toleransi lalu ulangi.';};
-/* kuas */
-function cutPos(e){const r=cutCv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*cutCv.width,y:(e.clientY-r.top)/r.height*cutCv.height};}
-cutCv.addEventListener('pointerdown',e=>{if(state.tool==='view'||!state.maskCv)return;cutCv.setPointerCapture(e.pointerId);const p=cutPos(e);
-  curStroke={mode:state.tool,size:state.brush.size,pts:[p]};stamp(state.maskCv.getContext('2d'),curStroke,p.x,p.y);brushPos=p;drawCutPreview();});
-cutCv.addEventListener('pointermove',e=>{if(state.tool==='view')return;const p=cutPos(e);brushPos=p;
-  if(curStroke){stampSeg(state.maskCv.getContext('2d'),curStroke,curStroke.pts[curStroke.pts.length-1],p);curStroke.pts.push(p);}drawCutPreview();});
-const endStroke=()=>{if(!curStroke)return;state.strokes.push(curStroke);curStroke=null;commitCut();drawCutPreview();};
-cutCv.addEventListener('pointerup',endStroke);cutCv.addEventListener('pointercancel',endStroke);cutCv.addEventListener('pointerleave',()=>{brushPos=null;if(!curStroke)drawCutPreview();});
-$('#btnStrokeUndo').onclick=()=>{if(!state.strokes.length){toast('Belum ada goresan');return;}state.strokes.pop();rebuildMask();commitCut();drawCutPreview();};
-let rbT;const reRefine=()=>{cancelAnimationFrame(rbT);rbT=requestAnimationFrame(()=>{rebuildMask();drawCutPreview();});};
-
-/* =========================================================
-   LANGKAH 4 — UI ATUR POSTER
-   ========================================================= */
-function bindRange(id,fn){const el=$('#'+id),out=el.parentElement.querySelector('output');
-  el._upd=()=>{if(out)out.textContent=el.value;el.style.setProperty('--v',((el.value-el.min)/(el.max-el.min)*100)+'%');};el._upd();el.addEventListener('input',()=>{el._upd();fn(+el.value);});}
-function setRange(id,v){const el=$('#'+id);el.value=v;el._upd&&el._upd();}
-function mkSeg(el,items,get,set){el.innerHTML='';items.forEach(([k,l,ic])=>{const b=document.createElement('button');b.className='rip';b.dataset.k=k;b.innerHTML=IC('check','ck')+(ic?IC(ic):'')+l;b.onclick=()=>{set(k);syncSegs();};el.appendChild(b);});
-  el._get=get;}
-function syncSegs(){$$('.seg').forEach(s=>{if(s._get)[...s.children].forEach(b=>b.classList.toggle('on',b.dataset.k===s._get()));});}
-function chipsOf(el,obj,get,set){el.innerHTML='';Object.entries(obj).forEach(([k,v])=>{const b=document.createElement('button');b.className='chip rip';b.dataset.k=k;b.innerHTML=IC('check','ck')+esc(Array.isArray(v)?v[0]:v.label||v);b.onclick=()=>{set(k);syncUI();requestRender();commit();};el.appendChild(b);});el._get=get;}
-function syncChips(){$$('.chips').forEach(el=>{if(el._get)[...el.children].forEach(b=>b.classList.toggle('on',b.dataset.k===el._get()));});}
-function buildStaticUI(){
-  mkSeg($('#viewSeg'),[['cut','Hasil','person'],['orig','Foto asli','image']],()=>state.view,k=>{state.view=k;drawCutPreview();});
-  mkSeg($('#toolSeg'),[['view','Lihat','eye'],['erase','Hapus','eraser'],['restore','Pulihkan','brush']],()=>state.tool,k=>{state.tool=k;cutCv.style.touchAction=k==='view'?'auto':'none';cutCv.style.cursor=k==='view'?'default':'crosshair';drawCutPreview();});
-  mkSeg($('#fmtSeg'),Object.entries(FORMATS).map(([k,f])=>[k,f.label]),()=>state.fmt,k=>{state.fmt=k;applyLayout(state.layout);resizeCanvas();syncUI();requestRender();commit();});
-  mkSeg($('#bgSeg'),[['photo','Foto'],['gradient','Gradasi'],['solid','Polos']],()=>state.bg.mode,k=>{state.bg.mode=k;syncUI();requestRender();commit();});
-  chipsOf($('#layoutChips'),LAYOUTS,()=>state.layout,k=>applyLayout(k,Math.random()*1e9|0));
-  chipsOf($('#styleChips'),STYLES,()=>state.cardStyle,k=>{state.cardStyle=k;});
-  chipsOf($('#fontChips'),BIGFONTS,()=>state.text.bigFont,k=>{state.text.bigFont=k;});
-  const sw=$('#swatches');sw.innerHTML='';
-  const mkSw=(k,bg)=>{const b=document.createElement('button');b.className='sw rip';b.dataset.k=k;b.style.background=bg;b.setAttribute('aria-label','Warna '+k);b.innerHTML=IC('check');b.onclick=()=>{state.bg.accent=k;syncUI();requestRender();commit();};sw.appendChild(b);};
-  mkSw('auto','conic-gradient(var(--md-primary),var(--md-tertiary),var(--md-secondary),var(--md-primary))');ACCENTS.forEach(c=>mkSw(c,c));
-  $$('input[type=range]').forEach(r=>{if(!r._upd){r._upd=()=>{const o=r.parentElement.querySelector('output');if(o)o.textContent=r.value;r.style.setProperty('--v',((r.value-r.min)/(r.max-r.min)*100)+'%');};r._upd();r.addEventListener('input',r._upd);}});
-}
-bindRange('tol',()=>{});
-bindRange('rFeather',v=>{state.refine.feather=v;reRefine();});bindRange('rGrow',v=>{state.refine.grow=v;reRefine();});
-$('#rFeather').addEventListener('change',()=>{commitCut();});$('#rGrow').addEventListener('change',()=>{commitCut();});
-bindRange('rSize',v=>{state.brush.size=v;});
-bindRange('gScale',v=>{state.cardScale=v/100;requestRender(true);});bindRange('gGlow',v=>{state.bg.cardGlow=v;requestRender(true);});
-bindRange('iS',v=>{if(state.sel===null)return;if(state.sel==='sub'&&lockedNow())state.bg.zoom=clamp(v/100,1,3);else itemOf(state.sel).s=v/100;requestRender(true);});
-bindRange('iRz',v=>{if(typeof state.sel==='number')state.cards[state.sel].rz=v;requestRender(true);});
-bindRange('iRy',v=>{if(typeof state.sel==='number')state.cards[state.sel].ry=v;requestRender(true);});
-bindRange('iRx',v=>{if(typeof state.sel==='number')state.cards[state.sel].rx=v;requestRender(true);});
-bindRange('iProg',v=>{if(typeof state.sel==='number'){const s=state.cards[state.sel].song;s.prog=v/100;s.tex=null;requestRender(true);}});
-bindRange('gBlur',v=>{state.bg.blur=v;requestRender(true);});bindRange('gDark',v=>{state.bg.dark=v;requestRender(true);});
-bindRange('gZoom',v=>{state.bg.zoom=v/100;requestRender(true);});bindRange('gVig',v=>{state.bg.vignette=v;requestRender(true);});bindRange('gGrain',v=>{state.bg.grain=v;requestRender(true);});
-bindRange('sGlow',v=>{state.sub.glow=v;requestRender(true);});bindRange('sOut',v=>{state.sub.outline=v;requestRender(true);});
-bindRange('bigSize',v=>{state.text.bigSize=v;requestRender(true);});bindRange('bigY',v=>{state.text.bigY=v;requestRender(true);});bindRange('bigOp',v=>{state.text.bigOp=v;requestRender(true);});
-const tg=(id,fn)=>$('#'+id).addEventListener('change',e=>{fn(e.target.checked);requestRender();});
-tg('tgSpark',v=>state.bg.spark=v);tg('tgLock',v=>state.bg.lock=v);tg('tgFront',v=>state.sub.z=v?1000:-1000);tg('tgBigOut',v=>state.text.bigOutline=v);
-tg('tgFlip',v=>{state.sub.flip=v;if(v&&state.bg.lock){state.bg.lock=false;$('#tgLock').checked=false;toast('Kunci foto dimatikan saat subjek dibalik');}});
-const tx=(id,fn)=>$('#'+id).addEventListener('input',e=>{fn(e.target.value);requestRender();});
-tx('txBig',v=>state.text.big=v);tx('txTitle',v=>state.text.title=v);tx('txSub',v=>state.text.sub=v);
-tx('iTitle',v=>{if(typeof state.sel==='number'){const s=state.cards[state.sel].song;s.title=v;s.tex=null;renderChosen();}});
-tx('iArtist',v=>{if(typeof state.sel==='number'){const s=state.cards[state.sel].song;s.artist=v;s.tex=null;}});
-$('#btnFront').onclick=()=>{if(typeof state.sel==='number'){state.cards[state.sel].z=Math.max(...state.cards.map(c=>c.z))+1;requestRender();commit();toast('Dibawa ke depan');}};
-$('#btnRefine').onclick=()=>goStep(3);
-$('#btnRandom').onclick=randomize;$('#btnRandom2').onclick=randomize;$('#btnUndo').onclick=undo;$('#btnAnim').onclick=()=>setAnim(!state.anim);
-$('.sheet').addEventListener('change',e=>{if(e.target.matches('input'))commit();});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;$$('#tabs .tb').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.tab));});
-
-function syncItemPanel(){
-  const box=$('#itemChips');box.innerHTML='';
-  state.cards.forEach((c,i)=>{const b=document.createElement('button');b.className='chip rip'+(state.sel===i?' on':'');b.innerHTML=IC('check','ck')+(c.song.thumb?`<img alt="" src="${esc(c.song.thumb)}">`:'')+esc((c.song.title||'').slice(0,14));b.onclick=()=>{state.sel=i;syncItemPanel();requestRender();};box.appendChild(b);});
-  if(state.cutout){const b=document.createElement('button');b.className='chip rip'+(state.sel==='sub'?' on':'');b.innerHTML=IC('check','ck')+IC('person','sm')+'Subjek';b.onclick=()=>{state.sel='sub';syncItemPanel();requestRender();};box.appendChild(b);}
-  const it=state.sel===null?null:itemOf(state.sel);$('#itemCtl').hidden=!it;$('#itemHint').hidden=!!it;syncZ();
-  if(it){const isCard=typeof state.sel==='number';
-    setRange('iS',Math.round((state.sel==='sub'&&lockedNow()?state.bg.zoom:it.s)*100));$('#cardOnly').hidden=!isCard;
-    if(isCard){setRange('iRz',Math.round(it.rz));setRange('iRy',Math.round(it.ry));setRange('iRx',Math.round(it.rx));setRange('iProg',Math.round(it.song.prog*100));
-      $('#progRow').hidden=state.cardStyle!=='player';if(root.activeElement!==$('#iTitle'))$('#iTitle').value=it.song.title;if(root.activeElement!==$('#iArtist'))$('#iArtist').value=it.song.artist;}}
-}
-function syncUI(){
-  const b=state.bg;syncSegs();syncChips();
-  $$('#swatches .sw').forEach(s=>s.classList.toggle('on',s.dataset.k===b.accent));
-  [['gScale',state.cardScale*100],['gGlow',b.cardGlow],['gBlur',b.blur],['gDark',b.dark],['gZoom',b.zoom*100],['gVig',b.vignette],['gGrain',b.grain],['sGlow',state.sub.glow],['sOut',state.sub.outline],['bigSize',state.text.bigSize],['bigY',state.text.bigY],['bigOp',state.text.bigOp]].forEach(([i,v])=>setRange(i,Math.round(v)));
-  $('#tgSpark').checked=b.spark;$('#tgLock').checked=b.lock;$('#tgFront').checked=state.sub.z>=500;$('#tgFlip').checked=state.sub.flip;$('#tgBigOut').checked=state.text.bigOutline;
-  $('#bgPhotoCtl').hidden=b.mode!=='photo';$('#subCtl').hidden=!state.cutout;$('#subHint').hidden=!!state.cutout;
-  $('#txBig').value=state.text.big;$('#txTitle').value=state.text.title;$('#txSub').value=state.text.sub;
-  syncItemPanel();
-}
-
-/* ---------- simpan / bagikan / video ---------- */
-async function makePNG(){const f=FORMATS[state.fmt],c=mk(f.w,f.h);render(c.getContext('2d'),f.w,f.h,{export:true});const b=await toBlob(c,'image/png');if(!b)throw new Error('toBlob');return b;}
-
-async function savePNG(){busy(true,'Membuat gambar HD…');try{await new Promise(r=>setTimeout(r,60));download(await makePNG(),'poster-lagu.png');toast('Poster disimpan');}catch(e){console.error(e);toast('Gagal menyimpan (cover lagu mungkin diblokir browser)');}finally{busy(false);}}
-if(navigator.share&&navigator.canShare)$('#btnShare').hidden=false;
-$('#btnShare').onclick=async()=>{try{busy(true,'Menyiapkan…');const blob=await makePNG(),file=new File([blob],'poster-lagu.png',{type:'image/png'});busy(false);if(navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Poster Lagu'});else download(blob,'poster-lagu.png');}catch(e){busy(false);}};
-/* simpan file: di HP pakai lembar bagikan (bisa "Simpan ke Galeri"), di desktop unduh langsung */
-async function saveFile(blob,name){
-  const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
-  const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-  if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:name});return}
-    catch(e){if(e&&e.name==='AbortError')return;console.warn('share',e)}
-  }
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();
-  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},10000);
-}
-function download(blob,name){saveFile(blob,name).catch(e=>toast('Gagal menyimpan: '+(e.message||'coba lagi')))}
-/* rekam 6 detik (satu putaran animasi, jadi loop-nya mulus). live=true: subjek bergerak lebih terasa.
-   Mencoba beberapa format berurutan: kalau satu format menghasilkan data kosong, lanjut ke format berikutnya. */
-async function recordOnce(mime,live,w,h,f){
-  const c=mk(w,h),x=c.getContext('2d');
-  const opts=mime?{mimeType:mime,videoBitsPerSecond:4e6}:{videoBitsPerSecond:4e6};
-  const rec=new MediaRecorder(c.captureStream(24),opts),chunks=[];
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const done=new Promise(r=>rec.onstop=r);
-  render(x,w,h,{t:0,vid:true});rec.start(200);const t0=performance.now();
-  await new Promise(res=>{const loop=()=>{const el=performance.now()-t0;render(x,w,h,{t:el/1000,vid:true});$('#busyTxt').textContent='Merekam… '+Math.min(100,Math.round(el/60))+'%';el<6000?requestAnimationFrame(loop):res();};loop();});
-  try{rec.requestData()}catch(e){}
-  rec.stop();await done;
-  return new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});
-}
-async function recordLive(live){
-  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Browser ini belum mendukung rekam video');return}
-  const f=FORMATS[state.fmt],sc=Math.min(1,720/Math.min(f.w,f.h)),w=Math.round(f.w*sc/2)*2,h=Math.round(f.h*sc/2)*2,wasAnim=state.anim;
-  setAnim(false);state.sel=null;state.liveRec=live;
-  const tries=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm',''].filter(t=>!t||MediaRecorder.isTypeSupported(t));
-  const log=[];
-  try{
-    busy(true,live?'Merekam foto live 6 detik…':'Merekam video 6 detik…');
-    let blob=null,used='';
-    for(const mime of tries){
-      try{blob=await recordOnce(mime,live,w,h,f);}catch(e){log.push((mime||'default')+': '+(e.message||e));blob=null;continue}
-      if(blob&&blob.size>1000){used=blob.type;break}
-      log.push((mime||'default')+': kosong');
-    }
-    if(!blob||blob.size<=1000)throw new Error('perekam tidak menghasilkan data ('+log.join('; ')+')');
-    busy(false);
-    await saveFile(blob,(live?'foto-live':'poster-lagu')+'.'+(used.includes('mp4')?'mp4':'webm'));
-    toast(live?'Foto live disimpan':'Video disimpan');
-  }catch(e){console.error(e);busy(false);toast('Gagal menyimpan video: '+(e.message||'coba lagi'))}
-  finally{state.liveRec=false;if(wasAnim)setAnim(true);else requestRender()}
-}
-$('#btnVideo').onclick=()=>recordLive(false);
-$('#btnLive').onclick=()=>recordLive(true);
-/* foto live via API nexadev: video diunggah dulu, lalu API mengubahnya menjadi foto live */
-const vidIn=$('#vidIn');
-$('#btnLiveApi').onclick=()=>vidIn.click();
-vidIn.onchange=()=>{const f=vidIn.files&&vidIn.files[0];vidIn.value='';if(f)makeLiveApi(f)};
-async function makeLiveApi(f){
-  busy(true,'Mengunggah video…');
-  try{
-    const url=await upload(f);
-    busy(true,'Membuat foto live…');
-    const r=await smart(API+'/api/fotolive/?url='+encodeURIComponent(url),{},120000,true);
-    if(!r.ok)throw new Error('API status '+r.status);
-    const blob=await r.blob();
-    if(!blob||blob.size<1000)throw new Error('hasil API kosong');
-    const ct=((r.headers.get&&r.headers.get('content-type'))||blob.type||'').split(';')[0];
-    const ext=ct.includes('mp4')?'mp4':ct.includes('quicktime')?'mov':ct.includes('gif')?'gif':ct.includes('webp')?'webp':ct.includes('jpeg')?'jpg':ct.includes('png')?'png':'bin';
-    busy(false);
-    await saveFile(blob,'foto-live.'+ext);
-    toast('Foto live disimpan');
-  }catch(e){console.error(e);busy(false);toast('Gagal membuat foto live: '+(e.message||'coba lagi'))}
-}
-
-
-/* =========================================================
-   NAVIGASI
-   ========================================================= */
-function updateNav(){
-  const s=state.step;$$('.step').forEach((el,i)=>el.classList.toggle('on',i+1===s));
-  $$('#stepper .st').forEach((el,i)=>{el.classList.toggle('on',i+1===s);el.classList.toggle('done',i+1<s);el.classList.toggle('can',i+1<=state.maxStep&&i+1!==s);});
-  $$('#stepper .ln').forEach((el,i)=>el.classList.toggle('done',i+1<s));
-  $('#btnBack').style.visibility=s===1?'hidden':'visible';$('#btnVideo').hidden=s!==4;$('#btnLive').hidden=s!==4;$('#btnLiveApi').hidden=s!==4;
-  const nx=$('#btnNext');nx.innerHTML=s===4?IC('download','sm')+'Simpan PNG':'Lanjut'+IC('fwd','sm');nx.disabled=(s===1&&!state.photo)||(s===2&&!state.songs.length);
-}
-async function goStep(n){
-  if(n>=2&&!state.photo){toast('Pilih foto dulu');return;}
-  if(n>=3&&!state.songs.length){toast('Pilih minimal 1 lagu');return;}
-  if(n!==4)setAnim(false);audio.pause();playingId=null;
-  if(n===3){state.step=3;state.maxStep=Math.max(state.maxStep,3);updateNav();drawCutPreview();window.scrollTo({top:0});if(!state.alpha0&&getSet().autoRm)autoRemove();return;}
-  if(n===4){
-    busy(true,'Menyiapkan poster…');
-    try{await prepareSongs();const sig=state.songs.map(s=>s.id).join(',');
-      if(sig!==state.sig||!state.cards.length){state.sig=sig;applyLayout(state.layout);hist.length=0;}
-      state.step=4;state.maxStep=4;resizeCanvas();syncUI();updateNav();requestRender();commit();
-    }catch(e){console.error(e);toast('Terjadi kesalahan saat menyiapkan poster');}
-    busy(false);window.scrollTo({top:0});return;
-  }
-  state.step=n;state.maxStep=Math.max(state.maxStep,n);updateNav();window.scrollTo({top:0});if(n===2&&!$('#q').value.trim())showDefault();
-}
-$('#btnNext').onclick=()=>{if(state.step===4)savePNG();else goStep(state.step+1);};
-$('#btnBack').onclick=()=>goStep(Math.max(1,state.step-1));
-$$('#stepper .st').forEach((el,i)=>el.addEventListener('click',()=>{if(i+1<=state.maxStep&&i+1!==state.step)goStep(i+1);}));
-
-document.fonts&&document.fonts.load('700 40px "Instrument Sans"');
-$('#btnHome').onclick=()=>navTo('#/');
-applyTheme();buildStaticUI();renderChosen();updateNav();syncUI();
-/* posisi subjek (depan / tengah / belakang) dan foto latar (belakang / depan) */
-function syncZ(){
-  const z=state.sub.z,k=z<=-500?'back':z>=500?'front':'mid',bz=state.bg.z||'back';
-  $$('#subZ button').forEach(b=>b.classList.toggle('on',b.dataset.z===k));
-  $$('#bgZrow button').forEach(b=>b.classList.toggle('on',b.dataset.bz===bz));
-  const sh=$('#subZ');if(sh)sh.hidden=state.sel!=='sub';
-}
-$$('#subZ button').forEach(b=>b.onclick=()=>{const k=b.dataset.z;state.sub.z=k==='back'?-1000:k==='mid'?5.5:1000;syncZ();requestRender();commit();});
-$$('#bgZrow button').forEach(b=>b.onclick=()=>{state.bg.z=b.dataset.bz;syncZ();requestRender();commit();});
-window.__poster={state,setAlpha0,goStep,syncZ,requestRender,makePNG};
-
-window.__pstStop=()=>{try{audio.pause()}catch(e){}setAnim(false)};
-}
 ic();route();ping();
 </script>
 </body>
