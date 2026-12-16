@@ -1,28 +1,22 @@
-WHYA TOOLS - PERBAIKAN CORS
+WHYA TOOLS - CLOUDFLARE WORKER PROXY (TANPA DATABASE)
 
 PERUBAHAN
-- Panggilan HD Foto, MP4 to Foto Live, FF Stalker, Music Card MP4 dan pencarian lagu kini melewati Vercel Function di /api/bridge.
-- Upload media menggunakan Vercel Blob Client Upload agar file besar tidak melewati batas request body Vercel Function.
-- Hasil video dipindahkan ke Vercel Blob dan dikembalikan sebagai URL untuk preview serta download.
-- Tools lain, Fake FF Squad 4 dan Fake FF Squad 5 · Lima tetap disertakan.
+- Tidak menggunakan Firebase, Supabase, Vercel Blob, atau database.
+- Request HD Foto, MP4 to Foto Live, FF Stalker, pencarian lagu, dan Music Card MP4 diarahkan melalui Cloudflare Worker:
+  https://imghd.hh5949177.workers.dev/?url=<URL_TARGET>
+- Music Card MP4 menerima hasil video langsung sebagai Blob sementara di browser, atau URL video dari respons JSON.
+- Upload media untuk HD Foto dan MP4 to Foto Live juga dicoba melalui Worker ke endpoint uploader yang sudah ada di project.
+- Fitur lain dan aset Fake FF Squad 4/5 tetap dipertahankan.
 
-PENTING: SETUP VERCEL BLOB WAJIB
-1. Buka project WHYA Tools di dashboard Vercel.
-2. Masuk ke tab Storage.
-3. Pilih Create Database / Create Store, lalu pilih Blob.
-4. Buat Blob Store dengan akses Public dan hubungkan ke project WHYA Tools.
-5. Pastikan environment variable BLOB_READ_WRITE_TOKEN otomatis tersedia di project.
-6. Deploy ulang project setelah Blob Store terhubung.
+PENTING TENTANG WORKER
+Kode frontend mengasumsikan Worker menerima parameter query `url` dan meneruskan request ke URL target, termasuk method/body untuk upload multipart, serta mengembalikan header Content-Type dan mengizinkan CORS dari domain website.
+Jika Worker milikmu memakai nama parameter selain `url`, atau hanya mendukung gambar/GET, endpoint Worker perlu disesuaikan. Saya tidak dapat menguji koneksi Worker secara langsung dari lingkungan ini.
 
 DEPLOY
-- Upload isi folder project ini ke root repository GitHub.
-- Pastikan folder api/ ikut terunggah.
-- Pastikan package.json ikut terunggah agar Vercel memasang @vercel/blob.
-- Gunakan Node.js 20 atau lebih baru.
+- Upload isi folder ini ke root repository GitHub/Vercel.
+- Tidak perlu membuat database, Blob Store, atau environment variable penyimpanan.
+- Deploy ulang setelah upload.
 
 CATATAN
-- Batas upload yang dikonfigurasi: 100 MB.
-- Batas durasi video input di UI: 20 menit.
-- Durasi pemrosesan tetap bergantung pada respons API Nexa dan batas waktu Function pada paket Vercel.
-- File yang disimpan di Blob Store Public dapat diakses siapa pun yang memiliki URL. Jangan unggah media pribadi/sensitif.
-- API Nexa dan pencarian lagu memerlukan koneksi internet dan dapat mengalami rate limit atau gangguan dari penyedia.
+- Video hasil yang diterima sebagai Blob hanya tersedia sementara di tab browser. Simpan/download sebelum menutup atau me-refresh halaman.
+- Batas input UI yang sudah ada tetap dipertahankan; ukuran file dan waktu proses juga bergantung pada API uploader, Worker, API Nexa, browser, dan batas layanan hosting.

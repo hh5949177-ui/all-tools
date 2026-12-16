@@ -728,18 +728,33 @@ async function smart(url,opt={},timeout=TIMEOUT,strict=false){
   const er=new Error(timedOut?'Waktu habis (2 menit). Coba lagi.':'Gagal terhubung ke server (CORS/jaringan). Coba lagi.');
   er.net=true;er.timeout=timedOut;throw er;
 }
+const WORKER_PROXY='https://imghd.hh5949177.workers.dev';
+function workerUrl(target){return WORKER_PROXY+'/?url='+encodeURIComponent(target)}
+async function workerFetch(target,opt={},timeout=TIMEOUT){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeout);
+  try{
+    const headers={...(opt.headers||{})};
+    const r=await fetch(workerUrl(target),{...opt,headers,signal:ac.signal,mode:'cors'});
+    if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.clone().json();msg=j.message||j.error||j.msg||msg}catch{}throw new Error(msg)}
+    return r;
+  }catch(e){if(e.name==='AbortError')throw new Error('Waktu proses habis. Coba lagi.');throw e}
+  finally{clearTimeout(timer)}
+}
+async function workerJson(target,timeout=TIMEOUT){
+  const r=await workerFetch(target,{},timeout);let j;
+  try{j=await r.json()}catch{throw new Error('Worker tidak mengembalikan JSON. Pastikan Worker mendukung proxy URL dan CORS.')}
+  if(j?.success===false||j?.status===false)throw new Error(j.message||j.error||j.msg||'API gagal memproses permintaan');
+  return j;
+}
 async function upload(file){
   if(file.size>100*1024*1024)throw new Error('Ukuran file maksimal 100 MB');
+  const fd=new FormData();fd.append('file',file,file.name);
   try{
-    const {upload:blobUpload}=await import('https://esm.sh/@vercel/blob/client');
-    const blob=await blobUpload(file.name,file,{access:'public',handleUploadUrl:'/api/upload',multipart:true});
-    if(!blob?.url)throw new Error('Uploader tidak mengembalikan URL file');
-    return blob.url;
-  }catch(e){
-    const msg=String(e?.message||e);
-    if(/BLOB_READ_WRITE_TOKEN|token|store/i.test(msg))throw new Error('Penyimpanan belum dikonfigurasi. Hubungkan Vercel Blob ke project dan deploy ulang.');
-    throw new Error('Upload gagal: '+msg);
-  }
+    const r=await workerFetch(UP, {method:'POST',body:fd},TIMEOUT);
+    const raw=await r.text();let j;try{j=JSON.parse(raw)}catch{j={url:raw.trim()}}
+    const findUrl=(v,d=0)=>{if(d>5||v==null)return '';if(typeof v==='string')return /^https?:\/\//i.test(v)?v:'';if(Array.isArray(v)){for(const x of v){const z=findUrl(x,d+1);if(z)return z}}else if(typeof v==='object'){for(const k of ['url','link','file','result','data','src'])if(k in v){const z=findUrl(v[k],d+1);if(z)return z}for(const x of Object.values(v)){const z=findUrl(x,d+1);if(z)return z}}return ''};
+    const u=findUrl(j);if(!u)throw new Error(j?.message||j?.error||'Server upload tidak mengembalikan URL file');return u;
+  }catch(e){throw new Error('Upload gagal melalui Cloudflare Worker: '+(e.message||e))}
 }
 
 /* ===== unduh ===== */
@@ -1735,7 +1750,7 @@ async function binaryFromUrl(url){
 }
 
 function hdFoto(t){
-  mediaShell(t,`<p class="media-note">Pilih foto, lalu proses HD berjalan otomatis. Foto diunggah ke penyimpanan sementara WHYA dan diteruskan ke API pemroses.</p>
+  mediaShell(t,`<p class="media-note">Pilih foto, lalu proses HD berjalan otomatis. Foto dikirim melalui Cloudflare Worker ke API pemroses; tidak memakai database.</p>
   <label class="media-drop" for="hd-file"><span class="big-ic"><i data-lucide="image"></i></span><strong>Pilih foto dari perangkat</strong><small>JPG, PNG, atau WEBP · Maksimal 100 MB</small></label>
   <input id="hd-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
   <div id="hd-status"></div><div id="hd-result"></div>`);
@@ -1750,7 +1765,7 @@ function hdFoto(t){
     try{
       const uploaded=await upload(file);
       status.innerHTML=`<div class="media-status">${SP}<span>Foto diterima. Sedang meningkatkan resolusi...</span></div>`;ic();
-      const j=await jsonFromUrl('/api/bridge?action=hd&image='+encodeURIComponent(uploaded));
+      const j=await workerJson(API+'/tools/hd/?image='+encodeURIComponent(uploaded));
       const hd=deepImageUrl(j);
       if(!hd)throw new Error('API selesai, tetapi URL hasil HD tidak ditemukan pada respons.');
       status.innerHTML='';
@@ -1765,7 +1780,7 @@ function hdFoto(t){
 }
 
 function mp4Live(t){
-  mediaShell(t,`<p class="media-note">Pilih video MP4 maksimal 20 menit, lalu tekan Generate. Video diunggah langsung ke penyimpanan media WHYA untuk diproses oleh API.</p>
+  mediaShell(t,`<p class="media-note">Pilih video MP4 maksimal 20 menit, lalu tekan Generate. Video dikirim melalui Cloudflare Worker ke API pemroses; tidak memakai database.</p>
   <label class="media-drop" for="live-file"><span class="big-ic"><i data-lucide="video"></i></span><strong>Pilih video MP4</strong><small>Durasi maksimal 20 menit · Maksimal 100 MB</small></label>
   <input id="live-file" type="file" accept="video/mp4,.mp4" hidden>
   <div id="live-meta"></div><button class="b p" id="live-go" disabled><i data-lucide="sparkles"></i>Generate Foto Live</button><div id="live-result"></div>`);
@@ -1786,8 +1801,10 @@ function mp4Live(t){
     try{
       const uploaded=await upload(file);
       go.innerHTML=SP+' Membuat Foto Live...';ic();
-      const result=await jsonFromUrl('/api/bridge?action=live&url='+encodeURIComponent(uploaded));
-      const url=result.url,downloadUrl=result.downloadUrl||url;if(!url)throw new Error('Tautan hasil Foto Live tidak ditemukan.');
+      const liveResponse=await workerFetch(API+'/api/fotolive/?url='+encodeURIComponent(uploaded),{},TIMEOUT);
+      let url='',downloadUrl='';
+      if(/json|text\//i.test(liveResponse.headers.get('content-type')||'')){const result=await liveResponse.json();url=result.url||result.video||result.result?.url||'';downloadUrl=result.downloadUrl||url;if(!url)throw new Error(apiMessage(result));}
+      else{const blob=await liveResponse.blob();url=URL.createObjectURL(blob);downloadUrl=url;}
       out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Hasil Foto Live</h3><video class="media-preview" controls playsinline src="${esc(url)}"></video><div class="media-actions"><a class="b p" id="live-download" href="${esc(downloadUrl)}" target="_blank" rel="noopener"><i data-lucide="download"></i>Download Hasil</a></div></div>`;ic();
     }catch(e){mediaError(out,e.message||'Gagal mengubah video menjadi Foto Live.')}
     finally{go.disabled=!file||duration>1200;go.innerHTML='<i data-lucide="sparkles"></i>Generate Foto Live';ic()}
@@ -1800,7 +1817,7 @@ function ffStalker(t){
   const form=$('#ffst-form'),id=$('#ffst-id'),go=$('#ffst-go'),out=$('#ffst-result');
   form.onsubmit=async e=>{e.preventDefault();const uid=id.value.trim();if(!/^\d{5,24}$/.test(uid)){id.classList.add('er');toast('Masukkan ID berupa 5–24 angka');return}id.classList.remove('er');go.disabled=true;go.innerHTML=SP+' Mencari profil...';out.innerHTML='<div class="sk"></div>';ic();
     try{
-      const j=await jsonFromUrl('/api/bridge?action=ff&id='+encodeURIComponent(uid));
+      const j=await workerJson(API+'/api/ff?id='+encodeURIComponent(uid));
       const d=j.data||j.result||j.profile||j;const pairs=[];
       const walk=(o,prefix='',depth=0)=>{if(!o||typeof o!=='object'||depth>2)return;for(const [k,v] of Object.entries(o)){if(v==null||v===''||typeof v==='function')continue;if(typeof v==='object'&&!Array.isArray(v)){walk(v,prefix?prefix+'.'+k:k,depth+1);continue}if(Array.isArray(v)){if(v.length)pairs.push([prefix?prefix+'.'+k:k,v.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(', ')]);continue}pairs.push([prefix?prefix+'.'+k:k,String(v)])}};
       walk(d);const label=k=>k.replace(/([A-Z])/g,' $1').replace(/[._]/g,' ').replace(/^./,x=>x.toUpperCase());
@@ -1818,15 +1835,25 @@ function musicCard(t){
   const form=$('#mc-search'),query=$('#mc-query'),list=$('#mc-list'),out=$('#mc-result'),find=$('#mc-find');let songs=[],selected=-1;
   form.onsubmit=async e=>{e.preventDefault();const q=query.value.trim();if(!q)return;find.disabled=true;find.innerHTML=SP+' Mencari lagu...';list.innerHTML='<div class="sk"></div>';out.innerHTML='';selected=-1;ic();
     try{
-      const r=await smart('/api/bridge?action=music-search&q='+encodeURIComponent(q),{},60000,false);const j=await r.json();songs=(j.results||[]).filter(x=>x.trackName&&x.artistName);
+      const j=await workerJson('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=20',60000);songs=(j.results||[]).filter(x=>x.trackName&&x.artistName);
       if(!songs.length){list.innerHTML='<div class="media-status">Lagu tidak ditemukan. Coba kata kunci lain.</div>';return}
       list.innerHTML=`<div class="media-note" style="margin:14px 0 0">Pilih satu lagu dari hasil pencarian:</div><div class="mc-list">${songs.map((s,i)=>`<button type="button" class="mc-song" data-song="${i}"><img src="${esc((s.artworkUrl100||'').replace('100x100','300x300'))}" alt=""><span class="g1"><b>${esc(s.trackName)}</b><small>${esc(s.artistName)}${s.collectionName?' · '+esc(s.collectionName):''}</small></span><span class="mc-choice">○</span></button>`).join('')}</div><button class="b p" id="mc-generate" disabled><i data-lucide="sparkles"></i>Generate Music Card</button>`;
       list.querySelectorAll('[data-song]').forEach(btn=>btn.onclick=()=>{selected=+btn.dataset.song;list.querySelectorAll('[data-song]').forEach(x=>{x.classList.toggle('selected',x===btn);x.querySelector('.mc-choice').textContent=x===btn?'✓':'○'});$('#mc-generate').disabled=false;ic()});
       $('#mc-generate').onclick=async()=>{
         if(selected<0)return;const song=songs[selected],g=$('#mc-generate');g.disabled=true;g.innerHTML=SP+' Membuat video MP4...';out.innerHTML='';ic();
         try{
-          const result=await jsonFromUrl('/api/bridge?action=musiccard&lagu='+encodeURIComponent(song.trackName)+'&artis='+encodeURIComponent(song.artistName));
-          const videoUrl=result.url,downloadUrl=result.downloadUrl||videoUrl;if(!videoUrl)throw new Error('API tidak mengembalikan tautan video hasil.');
+          const target=API+'/api/musiccard/?lagu='+encodeURIComponent(song.trackName)+'&artis='+encodeURIComponent(song.artistName);
+          const response=await workerFetch(target,{},240000);let videoUrl='',downloadUrl='';
+          const ctype=response.headers.get('content-type')||'';
+          if(/json|text\//i.test(ctype)){
+            const result=await response.json();
+            const findVideo=(v,d=0)=>{if(d>6||v==null)return '';if(typeof v==='string')return /^https?:\/\//i.test(v)?v:'';if(Array.isArray(v)){for(const x of v){const z=findVideo(x,d+1);if(z)return z}}else if(typeof v==='object'){for(const k of ['url','video','videoUrl','downloadUrl','result','data','output'])if(k in v){const z=findVideo(v[k],d+1);if(z)return z}for(const x of Object.values(v)){const z=findVideo(x,d+1);if(z)return z}}return ''};
+            const remote=findVideo(result);if(!remote)throw new Error(apiMessage(result));
+            videoUrl=workerUrl(remote);downloadUrl=videoUrl;
+          }else{
+            const videoBlob=await response.blob();if(!videoBlob.size)throw new Error('API mengembalikan video kosong.');
+            videoUrl=URL.createObjectURL(videoBlob);downloadUrl=videoUrl;
+          }
           out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Music Card MP4</h3><div class="media-status"><b>${esc(song.trackName)}</b><span>— ${esc(song.artistName)}</span></div><video class="media-preview" controls playsinline src="${esc(videoUrl)}"></video><div class="media-actions"><a class="b p" id="mc-download" href="${esc(downloadUrl)}" target="_blank" rel="noopener"><i data-lucide="download"></i>Download MP4</a></div></div>`;ic();
         }catch(err){mediaError(out,err.message||'Gagal membuat Music Card')}
         finally{g.disabled=false;g.innerHTML='<i data-lucide="sparkles"></i>Generate Music Card';ic()}
