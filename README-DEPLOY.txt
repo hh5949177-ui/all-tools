@@ -22,3 +22,11 @@ Tool ini membuat gambar PNG, bukan MP4. Link yang didukung adalah Spotify track 
 
 CATATAN FILE
 Video MP4 yang dipulangkan sebagai Blob hanya ada sementara di tab browser. Unduh sebelum menutup atau me-refresh halaman.
+
+PERBAIKAN FAILED TO FETCH (18-12-2026)
+- Endpoint lokal seperti /api/spotify-cover-search sekarang dipanggil langsung pada origin website, bukan dibungkus sebagai URL proxy eksternal.
+- Request ke api.nexadev.my.id dan iTunes Search dapat memakai endpoint server-side /api/proxy untuk menghindari CORS browser.
+- Proxy server-side hanya mengizinkan HTTPS ke host api.nexadev.my.id dan itunes.apple.com; tidak menjadi open proxy.
+- Request GET masih memiliki fallback Cloudflare Worker dan proxy publik. Request POST tidak dikirim ke proxy publik yang umumnya tidak mendukung body.
+- Upload file tetap memakai Cloudflare Worker dan membutuhkan Worker yang meneruskan POST multipart/form-data beserta CORS. Untuk file besar, jangan mengandalkan proxy publik.
+- Setelah mengganti file di GitHub, lakukan redeploy Vercel dan tes ulang. Jika API asal sedang down/berubah, proxy tidak dapat memperbaikinya sendiri.

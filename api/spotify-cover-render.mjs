@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const url = String(body.url || '').trim();
-    if (!url) return res.status(400).json({ ok: false, message: 'Link Spotify wajib diisi.' });
+    if (!url) return res.status(400).json({ ok: false, message: 'Pilih lagu Spotify terlebih dahulu.' });
     if (!/^https?:\/\/open\.spotify\.com\//i.test(url) && !/^spotify:track:/i.test(url) && !/^[A-Za-z0-9]{22}$/.test(url)) {
       return res.status(400).json({ ok: false, message: 'Masukkan link Spotify track yang valid.' });
     }

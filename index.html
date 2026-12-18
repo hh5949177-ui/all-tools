@@ -698,10 +698,13 @@ const PX=[
   u=>'https://cors.eu.org/'+u
 ].filter(Boolean);
 const noCors=new Set();
+function localProxyUrl(target){return '/api/proxy?url='+encodeURIComponent(target)}
+const SERVER_PROXY_HOSTS=new Set(['api.nexadev.my.id','itunes.apple.com']);
 async function smart(url,opt={},timeout=TIMEOUT,strict=false){
   const parsed=new URL(url,location.href),host=parsed.origin,sameOrigin=host===location.origin,order=[];
   if(sameOrigin)order.push({u:parsed.href,direct:1});
   else{
+    if(SERVER_PROXY_HOSTS.has(parsed.hostname))order.push({u:localProxyUrl(parsed.href)});
     if(PROXY)order.push({u:PX[0](parsed.href)});
     if(!noCors.has(host))order.push({u:parsed.href,direct:1});
     PX.slice(PROXY?1:0).forEach(p=>order.push({u:p(parsed.href)}));
@@ -731,12 +734,20 @@ async function smart(url,opt={},timeout=TIMEOUT,strict=false){
 const WORKER_PROXY='https://imghd.hh5949177.workers.dev';
 function workerUrl(target){return WORKER_PROXY+'/?url='+encodeURIComponent(target)}
 async function workerFetch(target,opt={},timeout=TIMEOUT){
+  const absolute=new URL(target,location.href).href;
+  const parsed=new URL(absolute);
+  if(parsed.origin===location.origin){
+    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeout);
+    try{return await fetch(absolute,{...opt,signal:ac.signal})}catch(e){throw new Error(e.name==='AbortError'?'Waktu permintaan lokal habis.':'Gagal mengakses endpoint lokal: '+(e.message||e))}finally{clearTimeout(timer)}
+  }
   const headers={...(opt.headers||{})};
-  const candidates=[
-    {name:'Cloudflare Worker',url:workerUrl(target)},
-    {name:'CORS Proxy',url:'https://corsproxy.io/?url='+encodeURIComponent(target)},
-    {name:'AllOrigins',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(target)}
-  ];
+  const candidates=[];
+  if(SERVER_PROXY_HOSTS.has(parsed.hostname))candidates.push({name:'Vercel API Proxy',url:localProxyUrl(absolute)});
+  candidates.push({name:'Cloudflare Worker',url:workerUrl(absolute)});
+  if((opt.method||'GET').toUpperCase()==='GET'){
+    candidates.push({name:'CORS Proxy',url:'https://corsproxy.io/?url='+encodeURIComponent(absolute)});
+    candidates.push({name:'AllOrigins',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(absolute)});
+  }
   let lastError=null;const end=Date.now()+timeout;
   for(const candidate of candidates){
     const left=end-Date.now();if(left<=0)break;
@@ -766,7 +777,7 @@ async function upload(file){
     const raw=await r.text();let j;try{j=JSON.parse(raw)}catch{j={url:raw.trim()}}
     const findUrl=(v,d=0)=>{if(d>5||v==null)return '';if(typeof v==='string')return /^https?:\/\//i.test(v)?v:'';if(Array.isArray(v)){for(const x of v){const z=findUrl(x,d+1);if(z)return z}}else if(typeof v==='object'){for(const k of ['url','link','file','result','data','src'])if(k in v){const z=findUrl(v[k],d+1);if(z)return z}for(const x of Object.values(v)){const z=findUrl(x,d+1);if(z)return z}}return ''};
     const u=findUrl(j);if(!u)throw new Error(j?.message||j?.error||'Server upload tidak mengembalikan URL file');return u;
-  }catch(e){throw new Error('Upload gagal melalui Cloudflare Worker: '+(e.message||e))}
+  }catch(e){throw new Error('Upload gagal. Pastikan Cloudflare Worker '+WORKER_PROXY+' meneruskan method POST, body multipart/form-data, dan header CORS. Detail: '+(e.message||e))}
 }
 
 /* ===== unduh ===== */
@@ -1842,28 +1853,23 @@ function ffStalker(t){
 }
 
 function spotifyCover(t){
-  mediaShell(t,`<p class="media-note">Tempel link lagu Spotify untuk membuat artwork Now Playing. Mendukung dua template visual dari scraper.</p>
-  <form id="sc-form"><div class="fl"><label for="sc-url">Link Spotify</label><input id="sc-url" type="url" placeholder="https://open.spotify.com/track/..." required></div>
-  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="fl"><label for="sc-template">Template</label><select id="sc-template"><option value="v2">v2 · Starboy</option><option value="v1">v1 · No Pole</option></select></div><div class="fl"><label for="sc-device">Perangkat</label><input id="sc-device" value="iPhone" maxlength="30"></div></div>
-  <div class="fl"><label for="sc-progress">Progress lagu <span id="sc-progress-label">50%</span></label><input id="sc-progress" type="range" min="0" max="100" value="50"></div>
-  <div class="fl"><label for="sc-volume">Volume <span id="sc-volume-label">43%</span></label><input id="sc-volume" type="range" min="0" max="100" value="43"></div>
-  <label class="row" style="gap:8px;margin:4px 0 12px"><input id="sc-paused" type="checkbox" style="width:auto"> Tampilkan ikon pause/play (paused)</label>
-  <button class="b p" id="sc-generate" type="submit"><i data-lucide="sparkles"></i>Generate Spotify Cover</button></form><div id="sc-result"></div>`);
-  const form=$('#sc-form'),url=$('#sc-url'),go=$('#sc-generate'),out=$('#sc-result'),progress=$('#sc-progress'),volume=$('#sc-volume');
-  progress.oninput=()=>$('#sc-progress-label').textContent=progress.value+'%';
-  volume.oninput=()=>$('#sc-volume-label').textContent=volume.value+'%';
-  form.onsubmit=async e=>{e.preventDefault();const link=url.value.trim();if(!link)return;go.disabled=true;go.innerHTML=SP+' Merender artwork...';out.innerHTML='<div class="sk"></div><p class="media-note">Mengambil metadata Spotify, memuat font, dan merender gambar. Proses pertama bisa sedikit lebih lama.</p>';ic();
-    try{
-      const r=await fetch('/api/spotify-cover-render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:link,variant:$('#sc-template').value,device:$('#sc-device').value,progress:Number(progress.value)/100,volume:Number(volume.value)/100,paused:$('#sc-paused').checked})});
-      const ct=r.headers.get('content-type')||'';if(!r.ok||!ct.includes('image/png')){let msg='Gagal membuat artwork (HTTP '+r.status+')';try{const j=await r.json();msg=j.message||j.error||msg}catch{}throw new Error(msg)}
-      const blob=await r.blob();if(!blob.size)throw new Error('Hasil gambar kosong.');const objectUrl=URL.createObjectURL(blob);
-      out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Spotify Cover berhasil dibuat</h3><img class="media-preview" style="max-height:620px;object-fit:contain" src="${objectUrl}" alt="Spotify Now Playing Cover"><div class="media-actions"><button class="b p" id="sc-download"><i data-lucide="download"></i>Download PNG</button></div></div>`;
-      $('#sc-download').onclick=()=>save(blob,'whya-spotify-cover.png');ic();
-    }catch(err){mediaError(out,err.message||'Gagal membuat Spotify Cover')}
-    finally{go.disabled=false;go.innerHTML='<i data-lucide="sparkles"></i>Generate Spotify Cover';ic()}
+  mediaShell(t,`<p class="media-note">Cari lagu langsung dari Spotify. Ketik judul atau nama artis, pilih hasilnya, lalu buat artwork Now Playing.</p>
+  <form id="sc-search"><div class="fl"><label for="sc-query">Cari lagu atau artis</label><input id="sc-query" placeholder="Contoh: The Weeknd - Starboy" autocomplete="off" required></div><button class="b p" id="sc-find" type="submit"><i data-lucide="search"></i>Cari Lagu Spotify</button></form><div id="sc-list"></div>
+  <div id="sc-options" hidden><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="fl"><label for="sc-template">Template</label><select id="sc-template"><option value="v2">v2 · Starboy</option><option value="v1">v1 · No Pole</option></select></div><div class="fl"><label for="sc-device">Perangkat</label><input id="sc-device" value="iPhone" maxlength="30"></div></div>
+  <div class="fl"><label for="sc-progress">Progress lagu <span id="sc-progress-label">50%</span></label><input id="sc-progress" type="range" min="0" max="100" value="50"></div><div class="fl"><label for="sc-volume">Volume <span id="sc-volume-label">43%</span></label><input id="sc-volume" type="range" min="0" max="100" value="43"></div><label class="row" style="gap:8px;margin:4px 0 12px"><input id="sc-paused" type="checkbox" style="width:auto"> Tampilkan ikon pause/play (paused)</label><button class="b p" id="sc-generate" type="button"><i data-lucide="sparkles"></i>Generate Spotify Cover</button></div><div id="sc-result"></div>`);
+  const form=$('#sc-search'),query=$('#sc-query'),find=$('#sc-find'),list=$('#sc-list'),opts=$('#sc-options'),out=$('#sc-result');let tracks=[],selected=null;
+  $('#sc-progress').oninput=()=>$('#sc-progress-label').textContent=$('#sc-progress').value+'%';$('#sc-volume').oninput=()=>$('#sc-volume-label').textContent=$('#sc-volume').value+'%';
+  form.onsubmit=async e=>{e.preventDefault();const q=query.value.trim();if(!q)return;find.disabled=true;find.innerHTML=SP+' Mencari di Spotify...';list.innerHTML='<div class="sk"></div>';out.innerHTML='';opts.hidden=true;selected=null;ic();
+    try{const j=await workerJson('/api/spotify-cover-search?q='+encodeURIComponent(q),45000);tracks=j.tracks||[];if(!tracks.length){list.innerHTML='<div class="media-status">Lagu tidak ditemukan. Coba kata kunci lain.</div>';return}
+      list.innerHTML=`<div class="media-note" style="margin:14px 0 8px">Pilih lagu dari Spotify:</div><div class="mc-list">${tracks.map((s,i)=>`<button type="button" class="mc-song" data-track="${i}"><img src="${esc(s.image||'')}" alt=""><span class="g1"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.album?' · '+esc(s.album):''}</small></span><span class="mc-choice">○</span></button>`).join('')}</div>`;
+      list.querySelectorAll('[data-track]').forEach(btn=>btn.onclick=()=>{selected=tracks[+btn.dataset.track];list.querySelectorAll('[data-track]').forEach(x=>{x.classList.toggle('selected',x===btn);x.querySelector('.mc-choice').textContent=x===btn?'✓':'○'});opts.hidden=false;out.innerHTML='';ic()});ic();
+    }catch(err){mediaError(list,err.message||'Gagal mencari lagu Spotify')}finally{find.disabled=false;find.innerHTML='<i data-lucide="search"></i>Cari Lagu Spotify';ic()}
+  };
+  $('#sc-generate').onclick=async()=>{if(!selected)return;const go=$('#sc-generate');go.disabled=true;go.innerHTML=SP+' Merender artwork...';out.innerHTML='<div class="sk"></div><p class="media-note">Mengambil metadata lagu dan merender gambar.</p>';ic();
+    try{const r=await fetch('/api/spotify-cover-render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:selected.url,variant:$('#sc-template').value,device:$('#sc-device').value,progress:Number($('#sc-progress').value)/100,volume:Number($('#sc-volume').value)/100,paused:$('#sc-paused').checked})});const ct=r.headers.get('content-type')||'';if(!r.ok||!ct.includes('image/png')){let msg='Gagal membuat artwork (HTTP '+r.status+')';try{const j=await r.json();msg=j.message||j.error||msg}catch{}throw new Error(msg)}const blob=await r.blob();if(!blob.size)throw new Error('Hasil gambar kosong.');const objectUrl=URL.createObjectURL(blob);out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Spotify Cover berhasil dibuat</h3><div class="media-status"><b>${esc(selected.title)}</b><span> — ${esc(selected.artist)}</span></div><img class="media-preview" style="max-height:620px;object-fit:contain" src="${objectUrl}" alt="Spotify Now Playing Cover"><div class="media-actions"><button class="b p" id="sc-download"><i data-lucide="download"></i>Download PNG</button></div></div>`;$('#sc-download').onclick=()=>save(blob,'whya-spotify-cover.png');ic();
+    }catch(err){mediaError(out,err.message||'Gagal membuat Spotify Cover')}finally{go.disabled=false;go.innerHTML='<i data-lucide="sparkles"></i>Generate Spotify Cover';ic()}
   };
 }
-
 function musicCard(t){
   mediaShell(t,`<p class="media-note">Cari judul lagu, pilih salah satu hasil pencarian, lalu generate kartu musik dalam format video MP4.</p>
   <form id="mc-search"><div class="fl"><label for="mc-query">Judul lagu atau artis</label><input id="mc-query" placeholder="Contoh: Amnesia" autocomplete="off" required></div><button class="b p" id="mc-find" type="submit"><i data-lucide="search"></i>Cari Lagu</button></form>
