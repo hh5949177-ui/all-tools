@@ -1,9 +1,11 @@
 {
   "name": "whya-tools",
-  "version": "1.1.0",
   "private": true,
-  "engines": { "node": ">=20" },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@vercel/blob": "^2.0.0"
+    "@napi-rs/canvas": "^0.1.80"
   }
 }

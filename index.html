@@ -731,14 +731,26 @@ async function smart(url,opt={},timeout=TIMEOUT,strict=false){
 const WORKER_PROXY='https://imghd.hh5949177.workers.dev';
 function workerUrl(target){return WORKER_PROXY+'/?url='+encodeURIComponent(target)}
 async function workerFetch(target,opt={},timeout=TIMEOUT){
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeout);
-  try{
-    const headers={...(opt.headers||{})};
-    const r=await fetch(workerUrl(target),{...opt,headers,signal:ac.signal,mode:'cors'});
-    if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.clone().json();msg=j.message||j.error||j.msg||msg}catch{}throw new Error(msg)}
-    return r;
-  }catch(e){if(e.name==='AbortError')throw new Error('Waktu proses habis. Coba lagi.');throw e}
-  finally{clearTimeout(timer)}
+  const headers={...(opt.headers||{})};
+  const candidates=[
+    {name:'Cloudflare Worker',url:workerUrl(target)},
+    {name:'CORS Proxy',url:'https://corsproxy.io/?url='+encodeURIComponent(target)},
+    {name:'AllOrigins',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(target)}
+  ];
+  let lastError=null;const end=Date.now()+timeout;
+  for(const candidate of candidates){
+    const left=end-Date.now();if(left<=0)break;
+    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),left);
+    try{
+      const r=await fetch(candidate.url,{...opt,headers,signal:ac.signal,mode:'cors'});
+      clearTimeout(timer);
+      if(r.ok)return r;
+      let msg='HTTP '+r.status;try{const j=await r.clone().json();msg=j.message||j.error||j.msg||msg}catch{}
+      lastError=new Error(candidate.name+': '+msg);
+      if([400,401,403,404,405,413,415,422].includes(r.status))continue;
+    }catch(e){clearTimeout(timer);lastError=e.name==='AbortError'?new Error('Waktu proses habis pada '+candidate.name):e}
+  }
+  throw new Error('Semua proxy gagal. '+(lastError?.message||'Periksa Worker dan API tujuan.'));
 }
 async function workerJson(target,timeout=TIMEOUT){
   const r=await workerFetch(target,{},timeout);let j;
@@ -1116,6 +1128,7 @@ const T=[
 {id:'hdfoto',c:'Tools',n:'HD Foto',i:'image',kind:'hdfoto',f:[]},
 {id:'mp4live',c:'Tools',n:'MP4 to Foto Live',i:'video',kind:'mp4live',f:[]},
 {id:'musiccard',c:'Tools',n:'Music Card MP4',i:'music-2',kind:'musiccard',f:[]},
+{id:'spotifycover',c:'Tools',n:'Spotify Cover',i:'disc-3',kind:'spotifycover',f:[]},
 {id:'stiker',c:'Bot',n:'Bot Stiker WA',i:'sticker',kind:'stiker',f:[]},
 {id:'mp3toch',c:'Bot',n:'MP3 ke Saluran',i:'megaphone',kind:'stiker',mode:'ch',f:[]}
 ];
@@ -1828,6 +1841,29 @@ function ffStalker(t){
   };
 }
 
+function spotifyCover(t){
+  mediaShell(t,`<p class="media-note">Tempel link lagu Spotify untuk membuat artwork Now Playing. Mendukung dua template visual dari scraper.</p>
+  <form id="sc-form"><div class="fl"><label for="sc-url">Link Spotify</label><input id="sc-url" type="url" placeholder="https://open.spotify.com/track/..." required></div>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="fl"><label for="sc-template">Template</label><select id="sc-template"><option value="v2">v2 · Starboy</option><option value="v1">v1 · No Pole</option></select></div><div class="fl"><label for="sc-device">Perangkat</label><input id="sc-device" value="iPhone" maxlength="30"></div></div>
+  <div class="fl"><label for="sc-progress">Progress lagu <span id="sc-progress-label">50%</span></label><input id="sc-progress" type="range" min="0" max="100" value="50"></div>
+  <div class="fl"><label for="sc-volume">Volume <span id="sc-volume-label">43%</span></label><input id="sc-volume" type="range" min="0" max="100" value="43"></div>
+  <label class="row" style="gap:8px;margin:4px 0 12px"><input id="sc-paused" type="checkbox" style="width:auto"> Tampilkan ikon pause/play (paused)</label>
+  <button class="b p" id="sc-generate" type="submit"><i data-lucide="sparkles"></i>Generate Spotify Cover</button></form><div id="sc-result"></div>`);
+  const form=$('#sc-form'),url=$('#sc-url'),go=$('#sc-generate'),out=$('#sc-result'),progress=$('#sc-progress'),volume=$('#sc-volume');
+  progress.oninput=()=>$('#sc-progress-label').textContent=progress.value+'%';
+  volume.oninput=()=>$('#sc-volume-label').textContent=volume.value+'%';
+  form.onsubmit=async e=>{e.preventDefault();const link=url.value.trim();if(!link)return;go.disabled=true;go.innerHTML=SP+' Merender artwork...';out.innerHTML='<div class="sk"></div><p class="media-note">Mengambil metadata Spotify, memuat font, dan merender gambar. Proses pertama bisa sedikit lebih lama.</p>';ic();
+    try{
+      const r=await fetch('/api/spotify-cover-render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:link,variant:$('#sc-template').value,device:$('#sc-device').value,progress:Number(progress.value)/100,volume:Number(volume.value)/100,paused:$('#sc-paused').checked})});
+      const ct=r.headers.get('content-type')||'';if(!r.ok||!ct.includes('image/png')){let msg='Gagal membuat artwork (HTTP '+r.status+')';try{const j=await r.json();msg=j.message||j.error||msg}catch{}throw new Error(msg)}
+      const blob=await r.blob();if(!blob.size)throw new Error('Hasil gambar kosong.');const objectUrl=URL.createObjectURL(blob);
+      out.innerHTML=`<div class="media-result"><h3><i data-lucide="check"></i> Spotify Cover berhasil dibuat</h3><img class="media-preview" style="max-height:620px;object-fit:contain" src="${objectUrl}" alt="Spotify Now Playing Cover"><div class="media-actions"><button class="b p" id="sc-download"><i data-lucide="download"></i>Download PNG</button></div></div>`;
+      $('#sc-download').onclick=()=>save(blob,'whya-spotify-cover.png');ic();
+    }catch(err){mediaError(out,err.message||'Gagal membuat Spotify Cover')}
+    finally{go.disabled=false;go.innerHTML='<i data-lucide="sparkles"></i>Generate Spotify Cover';ic()}
+  };
+}
+
 function musicCard(t){
   mediaShell(t,`<p class="media-note">Cari judul lagu, pilih salah satu hasil pencarian, lalu generate kartu musik dalam format video MP4.</p>
   <form id="mc-search"><div class="fl"><label for="mc-query">Judul lagu atau artis</label><input id="mc-query" placeholder="Contoh: Amnesia" autocomplete="off" required></div><button class="b p" id="mc-find" type="submit"><i data-lucide="search"></i>Cari Lagu</button></form>
@@ -1849,7 +1885,14 @@ function musicCard(t){
             const result=await response.json();
             const findVideo=(v,d=0)=>{if(d>6||v==null)return '';if(typeof v==='string')return /^https?:\/\//i.test(v)?v:'';if(Array.isArray(v)){for(const x of v){const z=findVideo(x,d+1);if(z)return z}}else if(typeof v==='object'){for(const k of ['url','video','videoUrl','downloadUrl','result','data','output'])if(k in v){const z=findVideo(v[k],d+1);if(z)return z}for(const x of Object.values(v)){const z=findVideo(x,d+1);if(z)return z}}return ''};
             const remote=findVideo(result);if(!remote)throw new Error(apiMessage(result));
-            videoUrl=workerUrl(remote);downloadUrl=videoUrl;
+            const mediaResponse=await workerFetch(remote,{},240000);
+            const mediaType=mediaResponse.headers.get('content-type')||'';
+            if(/json|text\/html/i.test(mediaType)){
+              let detail='';try{const payload=await mediaResponse.clone().json();detail=apiMessage(payload)}catch{}
+              throw new Error(detail||'Proxy mengembalikan data, bukan file MP4.');
+            }
+            const videoBlob=await mediaResponse.blob();if(!videoBlob.size)throw new Error('File video dari URL hasil kosong.');
+            videoUrl=URL.createObjectURL(videoBlob);downloadUrl=videoUrl;
           }else{
             const videoBlob=await response.blob();if(!videoBlob.size)throw new Error('API mengembalikan video kosong.');
             videoUrl=URL.createObjectURL(videoBlob);downloadUrl=videoUrl;
@@ -1871,6 +1914,7 @@ function tool(t){
   if(t.kind==='mp4live')return mp4Live(t);
   if(t.kind==='ffstalker')return ffStalker(t);
   if(t.kind==='musiccard')return musicCard(t);
+  if(t.kind==='spotifycover')return spotifyCover(t);
   if(t.kind==='uploader')return uploader(t);
   if(t.kind==='komik')return komik(t);
   if(t.kind==='stiker')return stiker(t);
